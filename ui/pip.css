@@ -1,0 +1,765 @@
+:root {
+  --radius: 6px;
+  --mono: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, monospace;
+  --grid-line: rgba(241, 241, 236, 0.11);
+  --text: #F1F1EC;
+  --text-muted: rgba(210, 214, 220, 0.68);
+
+  /* Default (unconfirmed — Tactical Telemetry Cyan) */
+  --accent: #38BDF8;
+  --accent-rgb: 56, 189, 248;
+  --accent-text: #8AD8FC;
+  --card-rim: rgba(56, 189, 248, 0.42);
+}
+
+body[data-verdict="live"] {
+  --accent: #FF2E2E;
+  --accent-rgb: 255, 46, 46;
+  --accent-text: #FF8A8A;
+  --card-rim: rgba(255, 46, 46, 0.54);
+}
+
+body[data-verdict="pre_live"] {
+  --accent: #FF8A00;
+  --accent-rgb: 255, 138, 0;
+  --accent-text: #FFBE5C;
+  --card-rim: rgba(255, 138, 0, 0.50);
+}
+
+body[data-verdict="yes"] {
+  --accent: #F2DB1A;
+  --accent-rgb: 242, 219, 26;
+  --accent-text: #F6E663;
+  --card-rim: rgba(242, 219, 26, 0.48);
+}
+
+body[data-verdict="members_only"] {
+  --accent: #22C55E;
+  --accent-rgb: 34, 197, 94;
+  --accent-text: #86EFAC;
+  --card-rim: rgba(34, 197, 94, 0.52);
+}
+
+body[data-verdict="no"] {
+  --accent: #7A828E;
+  --accent-rgb: 122, 130, 142;
+  --accent-text: #A8B0BC;
+  --card-rim: rgba(241, 241, 236, 0.18);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: clip !important;
+  background: transparent;
+  font-family: var(--mono);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Mode visibility gates (instant zero-reload swap between Docked & Detached PiP) */
+body[data-mode="docked"] .detached-only {
+  display: none !important;
+}
+body[data-mode="detached"] .docked-only {
+  display: none !important;
+}
+
+/* Swiss-Grid Obsidian Player Shell */
+.pip-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  background: #06090F;
+  border: 1px solid var(--card-rim);
+  box-shadow: inset 0 1px 0 rgba(241, 241, 236, 0.08);
+  overflow: clip;
+  transition: border-color 0.3s ease;
+}
+
+/* Flush 0px connected seam with main widget when Docked (zero corner pinch, unbroken vertical rims!) */
+body[data-mode="docked"][data-docked-side="below"] .pip-shell {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: none;
+  box-shadow: none;
+}
+body[data-mode="docked"][data-docked-side="above"] .pip-shell {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: none;
+}
+
+/* Subtle crisp top accent glow when Detached PiP is magnetically docked to the core widget */
+body[data-mode="detached"][data-mag-docked="true"] .pip-shell {
+  border-color: rgba(var(--accent-rgb), 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--accent-rgb), 0.82),
+    inset 0 2px 10px -4px rgba(var(--accent-rgb), 0.44);
+}
+body[data-mode="detached"][data-mag-docked="true"] .pip-topbar {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--accent-rgb), 0.16) 0%,
+    rgba(10, 12, 18, 0.94) 48%,
+    rgba(7, 9, 14, 0.98) 100%
+  );
+}
+
+/* =========================================================
+   PERMANENT 40px SWISS-GRID FULL TOP BAR
+   ========================================================= */
+.pip-topbar {
+  position: relative;
+  height: 40px;
+  flex: 0 0 40px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--grid-line);
+  background: linear-gradient(
+    90deg,
+    rgba(var(--accent-rgb), 0.11) 0%,
+    rgba(10, 12, 18, 0.94) 44%,
+    rgba(7, 9, 14, 0.98) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  z-index: 4;
+}
+
+/* 2px solid left vertical verdict signal bar (matches main widget header & open rows) */
+.pip-topbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 9px rgba(var(--accent-rgb), 0.72);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+body[data-mode="docked"][data-micro="true"] .pip-topbar {
+  flex: 1 1 auto;
+  height: auto;
+  border-bottom: 0;
+}
+
+.pip-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+body[data-mode="docked"] .pip-topbar,
+body[data-mode="docked"] .pip-bar-left,
+body[data-mode="docked"] .pip-age-badge,
+body[data-mode="docked"] .adblock-badge,
+body[data-mode="detached"] .pip-topbar,
+body[data-mode="detached"] .pip-bar-left,
+body[data-mode="detached"] .pip-age-badge,
+body[data-mode="detached"] .adblock-badge {
+  cursor: grab;
+}
+body.pip-dragging,
+body.pip-dragging .pip-topbar,
+body.pip-dragging .pip-bar-left,
+body.pip-dragging .pip-age-badge,
+body.pip-dragging .adblock-badge {
+  cursor: grabbing !important;
+}
+body.pip-dragging .pip-frame {
+  pointer-events: none;
+}
+
+/* Mini 20×20 AF. Emblem (shown in Detached PiP for instant widget identity) */
+.pip-brand-badge {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: rgba(6, 9, 15, 0.94);
+  color: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.78),
+    0 0 8px rgba(var(--accent-rgb), 0.24);
+  transition: color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pip-brand-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pip-brand-svg .af-pixel {
+  filter: drop-shadow(0 0 2.5px rgba(var(--accent-rgb), 0.9));
+}
+
+body[data-verdict="live"] .pip-brand-svg .af-pixel {
+  animation: pixel-blink 1.1s steps(2, end) infinite;
+}
+body[data-verdict="pre_live"] .pip-brand-svg .af-pixel {
+  animation: pixel-blink 1.5s steps(2, end) infinite;
+}
+@keyframes pixel-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.32; }
+}
+
+.pip-age-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(241, 241, 236, 0.06);
+  border: 1px solid rgba(241, 241, 236, 0.13);
+  color: rgba(241, 241, 236, 0.88);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pip-age-badge .badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  flex-shrink: 0;
+  display: none;
+}
+
+.pip-age-badge.live {
+  background: rgba(255, 46, 46, 0.20);
+  border-color: rgba(255, 46, 46, 0.54);
+  color: #FF9A9A;
+}
+.pip-age-badge.live .badge-dot {
+  display: block;
+  background: #FF2E2E;
+  box-shadow: 0 0 7px rgba(255, 46, 46, 0.92);
+}
+
+.pip-age-badge.prelive {
+  background: rgba(255, 138, 0, 0.20);
+  border-color: rgba(255, 138, 0, 0.52);
+  color: #FFCA7A;
+}
+.pip-age-badge.prelive .badge-dot {
+  display: block;
+  background: #FF8A00;
+  box-shadow: 0 0 7px rgba(255, 138, 0, 0.88);
+}
+
+/* Tactile 6-dot drag cue visible in BOTH Docked (drag-to-detach) & Detached PiP */
+.pip-drag-dots {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(241, 241, 236, 0.34);
+  margin-left: 1px;
+  flex-shrink: 0;
+  transition: color 0.16s ease;
+}
+.pip-drag-dots svg {
+  width: 6px;
+  height: 10px;
+  display: block;
+}
+.pip-topbar:hover .pip-drag-dots,
+body.pip-dragging .pip-drag-dots {
+  color: rgba(var(--accent-rgb), 0.78);
+}
+
+/* Right Action Cluster */
+.pip-actions {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  flex-shrink: 0;
+}
+
+.adblock-badge {
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(var(--accent-rgb), 0.46);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: 8.6px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+
+.mini-pill {
+  font-family: var(--mono);
+  font-size: 8.8px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  height: 24px;
+  padding: 0 4.5px;
+  border-radius: 3px;
+  border: 1px solid rgba(241, 241, 236, 0.13);
+  background: rgba(241, 241, 236, 0.055);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+.mini-pill:hover {
+  background: rgba(241, 241, 236, 0.13);
+  border-color: rgba(241, 241, 236, 0.28);
+  color: #FFFFFF;
+}
+.mini-pill:active {
+  transform: scale(0.96);
+}
+
+.icon-pill {
+  width: 24px;
+  padding: 0;
+  color: rgba(241, 241, 236, 0.84);
+}
+.icon-pill svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+/* Mute Toggle */
+.mute-btn .icon-muted {
+  display: none;
+}
+.mute-btn.muted {
+  background: rgba(var(--accent-rgb), 0.22);
+  border-color: rgba(var(--accent-rgb), 0.58);
+  color: var(--accent-text);
+}
+.mute-btn.muted:hover {
+  background: rgba(var(--accent-rgb), 0.30);
+  border-color: rgba(var(--accent-rgb), 0.74);
+}
+.mute-btn.muted .icon-unmuted {
+  display: none;
+}
+.mute-btn.muted .icon-muted {
+  display: block;
+}
+
+/* Dock-back accent hover (Detached PiP) */
+.dock-btn:hover {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.56);
+  color: var(--accent-text);
+}
+
+/* Independent Always-on-Top Pin active glow */
+.pin-btn.active {
+  background: rgba(var(--accent-rgb), 0.22);
+  border-color: rgba(var(--accent-rgb), 0.62);
+  color: var(--accent-text);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.22);
+}
+.pin-btn.active:hover {
+  background: rgba(var(--accent-rgb), 0.32);
+  border-color: rgba(var(--accent-rgb), 0.80);
+  color: #FFFFFF;
+}
+
+/* Close button crimson hover */
+.close-btn:hover {
+  background: rgba(255, 46, 46, 0.26);
+  border-color: rgba(255, 46, 46, 0.66);
+  color: #FFFFFF;
+}
+
+/* Segmented Micro | Small / Medium / Large Switch (Docked Mode) */
+.size-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  height: 24px;
+  border-radius: 3px;
+  border: 1px solid rgba(241, 241, 236, 0.14);
+  background: rgba(241, 241, 236, 0.05);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.size-segmented.micro-on {
+  border-color: rgba(var(--accent-rgb), 0.62);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.18);
+}
+.size-segmented.size-medium:not(.micro-on) {
+  border-color: rgba(var(--accent-rgb), 0.46);
+}
+.size-segmented.size-large:not(.micro-on) {
+  border-color: rgba(var(--accent-rgb), 0.72);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.22);
+}
+
+.seg-btn {
+  font-family: var(--mono);
+  font-size: 8.8px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.seg-btn:hover {
+  background: rgba(241, 241, 236, 0.11);
+}
+
+/* Attached left Pop-Out PiP segment inside [ PiP | Small | Micro ] */
+.pip-seg {
+  width: 24px;
+  padding: 0;
+  color: rgba(241, 241, 236, 0.72);
+  border-right: 1px solid rgba(241, 241, 236, 0.14);
+}
+.pip-seg svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+.pip-seg:hover {
+  color: var(--accent-text);
+  background: rgba(var(--accent-rgb), 0.16);
+  border-right-color: rgba(var(--accent-rgb), 0.45);
+}
+.pip-seg:active {
+  background: rgba(var(--accent-rgb), 0.24);
+}
+.size-segmented.size-medium:not(.micro-on) .pip-seg,
+.size-segmented.size-large:not(.micro-on) .pip-seg {
+  border-right-color: rgba(var(--accent-rgb), 0.36);
+}
+
+.size-seg {
+  gap: 3px;
+  min-width: 50px;
+  padding: 0 4.5px;
+}
+
+/* Attached right Microplayer segment mirroring .pip-seg on the left */
+.micro-seg {
+  padding: 0 4.5px;
+  color: rgba(241, 241, 236, 0.64);
+  border-left: 1px solid rgba(241, 241, 236, 0.14);
+}
+.micro-seg:hover {
+  color: #FFFFFF;
+  background: rgba(var(--accent-rgb), 0.12);
+}
+.size-segmented.micro-on .micro-seg,
+.micro-seg.active {
+  background: rgba(var(--accent-rgb), 0.24);
+  color: var(--accent-text);
+  border-left-color: rgba(var(--accent-rgb), 0.50);
+}
+.size-segmented.micro-on .micro-seg:hover,
+.micro-seg.active:hover {
+  background: rgba(var(--accent-rgb), 0.32);
+}
+
+.size-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+}
+.size-pips i {
+  display: block;
+  border-radius: 1px;
+  background: rgba(241, 241, 236, 0.22);
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+.size-pips i:nth-child(1) { width: 4px; height: 4px; }
+.size-pips i:nth-child(2) { width: 5px; height: 5px; }
+.size-pips i:nth-child(3) { width: 6px; height: 6px; }
+
+.size-seg[data-size="normal"] .size-pips i:nth-child(1) {
+  background: rgba(241, 241, 236, 0.92);
+}
+.size-seg[data-size="medium"] {
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent-text);
+}
+.size-seg[data-size="medium"]:hover {
+  background: rgba(var(--accent-rgb), 0.24);
+}
+.size-seg[data-size="medium"] .size-pips i:nth-child(1),
+.size-seg[data-size="medium"] .size-pips i:nth-child(2) {
+  background: var(--accent);
+  box-shadow: 0 0 5px rgba(var(--accent-rgb), 0.65);
+}
+.size-seg[data-size="large"] {
+  background: rgba(var(--accent-rgb), 0.26);
+  color: #FFFFFF;
+}
+.size-seg[data-size="large"]:hover {
+  background: rgba(var(--accent-rgb), 0.34);
+}
+.size-seg[data-size="large"] .size-pips i {
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.85);
+}
+
+.size-segmented.micro-on .size-seg {
+  background: transparent;
+  color: rgba(241, 241, 236, 0.45);
+}
+.size-segmented.micro-on .size-seg:hover {
+  background: rgba(241, 241, 236, 0.08);
+  color: var(--text);
+}
+.size-segmented.micro-on .size-pips i {
+  background: rgba(241, 241, 236, 0.18);
+  box-shadow: none;
+}
+
+/* =========================================================
+   DEDICATED VIDEO STAGE BELOW PERMANENT TOP BAR
+   ========================================================= */
+.pip-video-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  background: #050608;
+  overflow: hidden;
+}
+
+/* Microplayer (Docked Stealth Audio-Only): collapse video stage cleanly while keeping iframe alive at 344×194 */
+body[data-mode="docked"][data-micro="true"] .pip-video-stage {
+  flex: 0 0 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body[data-mode="docked"][data-micro="true"] .pip-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 344px;
+  height: 194px;
+  transform: none;
+}
+
+/* Precision 6px architectural corner brackets */
+.frame-corner {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  z-index: 3;
+  pointer-events: none;
+  border-color: rgba(var(--accent-rgb), 0.70);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 0.3s ease;
+}
+.frame-corner.tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.frame-corner.tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.frame-corner.bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.frame-corner.br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+/* 75% Rumble UI scale in compact 364px Docked Small; crisp 100% in Medium/Large & all Detached PiP sizes */
+.pip-frame {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  background: #050608;
+}
+body[data-mode="docked"][data-player-size="normal"]:not([data-micro="true"]) .pip-frame {
+  width: 133.3333%;
+  height: 133.3333%;
+  transform: scale(0.75);
+  transform-origin: 0 0;
+}
+
+.pip-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  background: radial-gradient(circle at 50% 35%, rgba(var(--accent-rgb), 0.08) 0%, #06090F 74%);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.primary-pill {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 3px;
+  border: 1px solid rgba(var(--accent-rgb), 0.78);
+  background: var(--accent);
+  color: #08090C;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.1s ease;
+}
+body[data-verdict="live"] .primary-pill {
+  color: #FFFFFF;
+}
+.primary-pill:hover {
+  filter: brightness(1.08);
+}
+.primary-pill:active {
+  transform: scale(0.96);
+}
+
+/* Subtle bottom-right resize grip indicator (Detached PiP only) */
+.pip-grip {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 12px;
+  height: 12px;
+  z-index: 6;
+  color: rgba(var(--accent-rgb), 0.62);
+  pointer-events: none;
+  opacity: 0.48;
+  transition: opacity 0.18s ease, color 0.3s ease;
+}
+.pip-grip svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pip-shell:hover .pip-grip {
+  opacity: 0.95;
+}
+
+/* =========================================================
+   8-DIRECTION OS-NATIVE RESIZE STRIPS (DETACHED PIP ONLY!)
+   ========================================================= */
+.resize-handle {
+  display: none;
+  position: absolute;
+  z-index: 9;
+  background: transparent;
+}
+body[data-mode="detached"] .resize-handle {
+  display: block;
+}
+.resize-n {
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 5px;
+  cursor: n-resize;
+}
+.resize-s {
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: 7px;
+  cursor: s-resize;
+}
+.resize-e {
+  top: 12px;
+  bottom: 12px;
+  right: 0;
+  width: 7px;
+  cursor: e-resize;
+}
+.resize-w {
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 7px;
+  cursor: w-resize;
+}
+.resize-nw {
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+.resize-ne {
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+.resize-sw {
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+.resize-se {
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+
+/* Ultra-narrow Detached PiP (< 360px down to 300px min): cleanly drop non-essential labels for 0px overflow */
+@media (max-width: 358px) {
+  body[data-mode="detached"] .pip-topbar {
+    padding: 0 7px 0 8px;
+  }
+  body[data-mode="detached"] .adblock-badge,
+  body[data-mode="detached"] .pip-drag-dots {
+    display: none;
+  }
+}

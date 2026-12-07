@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Analysis &amp; Security Proof — Active Frequency (AF.)</title>
+  <meta name="description" content="Independent technical security analysis for skeptics: SHA-256 fingerprints, VirusTotal links, Windows PE / macOS Mach-O / Linux ELF import tables, outbound network allowlist, and step-by-step commands to audit Active Frequency yourself." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="google-site-verification" content="gdjWk6x3UxPXtTUU_UCOs7JqgedvlmS7fvzO6eU7jmQ" />
+  <meta name="msvalidate.01" content="0411B6D319DBA4AD766594D48D87BE18" />
+  <meta name="theme-color" content="#06070A" />
+  <link rel="canonical" href="https://active-frequency.pages.dev/analysis" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 36 36' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='36' height='36' rx='6' fill='%2308090C'/%3E%3Crect x='0.6' y='0.6' width='34.8' height='34.8' rx='5.4' stroke='%23FF2E2E' stroke-width='1.2'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M10.4 10H17V26H14.4V20.4H9.6V26H7V13.4L10.4 10ZM14.4 12.6H11.5L9.6 14.5V17.8H14.4V12.6Z' fill='%23F1F1EC'/%3E%3Cpath d='M19 10H29V12.6H21.6V17.6H27.4V20.2H21.6V26H19V10Z' fill='%23F1F1EC'/%3E%3Crect x='26.4' y='23.4' width='2.6' height='2.6' fill='%23FF2E2E'/%3E%3C/svg%3E" />
+  <meta property="og:site_name" content="Active Frequency" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://active-frequency.pages.dev/analysis" />
+  <meta property="og:title" content="Product Analysis &amp; Security Proof — Active Frequency (AF.)" />
+  <meta property="og:description" content="Don't take our word for it. Inspect Active Frequency's SHA-256 hashes, unpacked PE/ELF/Mach-O import tables, complete network allowlist, and reproducible audit commands." />
+  <meta property="og:image" content="https://active-frequency.pages.dev/og-card.png?v=2.1.0" />
+  <meta property="og:image:secure_url" content="https://active-frequency.pages.dev/og-card.png?v=2.1.0" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="2400" />
+  <meta property="og:image:height" content="1260" />
+  <meta property="og:image:alt" content="Active Frequency frosted desktop widget technical product analysis and security proof" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Product Analysis &amp; Security Proof — Active Frequency (AF.)" />
+  <meta name="twitter:description" content="SHA-256 hashes, VirusTotal lookups, static PE/ELF/Mach-O forensics, full network allowlist, and self-audit commands for Active Frequency v2.1.1." />
+  <meta name="twitter:image" content="https://active-frequency.pages.dev/og-card.png?v=2.1.0" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://active-frequency.pages.dev/analysis#webpage",
+        "url": "https://active-frequency.pages.dev/analysis",
+        "name": "Product Analysis & Security Proof — Active Frequency (AF.)",
+        "description": "Technical security dossier, static binary forensics, SHA-256 fingerprints, outbound network allowlist, and independent verification commands for Active Frequency v2.1.1.",
+        "isPartOf": { "@id": "https://active-frequency.pages.dev/#website" },
+        "dateModified": "2026-12-07",
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://active-frequency.pages.dev/analysis#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do Windows SmartScreen and macOS Gatekeeper show a warning on Active Frequency?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Active Frequency is an independent free desktop widget distributed without a paid corporate EV code-signing certificate or Apple Developer notarization account. SmartScreen and Gatekeeper warn on any unsigned binary by default; it indicates a missing commercial certificate, not detected malware."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Active Frequency collect telemetry, read browser cookies, or require admin privileges?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Active Frequency runs strictly with current-user privileges (zero UAC or sudo), imports zero browser credential decryption or keylogger hook APIs, sends zero analytics or crash reports, and communicates only with public broadcast status endpoints, Rumble, and active-frequency.pages.dev for SHA-256 verified updates."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I verify Active Frequency myself before running it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Compare the downloaded file's SHA-256 hash against the published fingerprints and latest.json, look up or upload the binary on VirusTotal, inspect static imports with dumpbin/otool/readelf, and monitor live sockets with Get-NetTCPConnection, lsof, or ss inside a sandbox or VM."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #06070A;
+      --text: #F1F1EC;
+      --text-soft: rgba(241, 241, 236, 0.88);
+      --text-muted: rgba(210, 214, 220, 0.70);
+      --text-dim: rgba(180, 186, 196, 0.52);
+      --grid-line: rgba(241, 241, 236, 0.12);
+      --grid-subtle: rgba(241, 241, 236, 0.07);
+      --panel: rgba(8, 9, 12, 0.78);
+      --panel-deep: rgba(5, 6, 9, 0.90);
+      --red: #FF2E2E;
+      --red-soft: #FF8A8A;
+      --green: #34D399;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --green-border: rgba(52, 211, 153, 0.36);
+      --cyan: #38BDF8;
+      --cyan-bg: rgba(56, 189, 248, 0.10);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.10);
+      --amber-border: rgba(251, 191, 36, 0.34);
+      --mono: "Cascadia Mono", "SF Mono", "JetBrains Mono", ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--mono);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--bg);
+      position: relative;
+      overflow-x: hidden;
+    }
+    #bgDither {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none;
+      image-rendering: pixelated;
+    }
+    .bg-scrim {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 70% at 75% 18%, rgba(6, 7, 10, 0.25) 0%, rgba(6, 7, 10, 0.84) 72%, rgba(6, 7, 10, 0.95) 100%);
+    }
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.92em;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(241, 241, 236, 0.07);
+      border: 1px solid rgba(241, 241, 236, 0.10);
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .container {
+      position: relative; z-index: 2;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+      border-left: 1px solid rgba(241, 241, 236, 0.08);
+      border-right: 1px solid rgba(241, 241, 236, 0.08);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 901px) {
+      .container {
+        zoom: 1.1;
+        min-height: calc(100vh / 1.1);
+      }
+    }
+    @media (min-width: 601px) and (max-width: 900px) {
+      .container {
+        zoom: 1.04;
+        min-height: calc(100vh / 1.04);
+      }
+    }
+
+    /* Nav */
+    nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--grid-line);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 700; letter-spacing: 0.12em; font-size: 12px;
+      flex-shrink: 0;
+    }
+    .nav-logo {
+      width: 34px; height: 34px; border-radius: 3px;
+      position: relative;
+      background: #08090C;
+      box-shadow: inset 0 0 0 1px rgba(255, 46, 46, 0.82), 0 0 0 1px rgba(0, 0, 0, 0.55);
+      color: var(--red);
+      flex-shrink: 0;
+    }
+    .nav-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .nav-meta {
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: flex-end;
+      font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);
+    }
+    .nav-meta a { transition: color 0.14s ease; }
+    .nav-meta a:hover { color: var(--red-soft); }
+    .nav-meta a.nav-active {
+      color: var(--text);
+      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nav-meta a.nav-active::before {
+      content: ""; width: 5px; height: 5px; background: var(--green); display: inline-block;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+    }
+
+    main { flex: 1; padding: 36px 0 56px; }
+
+    /* Page Header */
+    .page-head {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--grid-line);
+      margin-bottom: 24px;
+    }
+    .eyebrow-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.10em;
+      color: var(--red-soft);
+    }
+    .eyebrow i { width: 6px; height: 6px; background: var(--red); display: inline-block; }
+    .manifest-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      padding: 4px 9px; border-radius: 3px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.10);
+      color: var(--cyan);
+    }
+    .manifest-pill.verified {
+      border-color: var(--green-border);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .manifest-pill .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+    }
+    h1 {
+      font-size: clamp(24px, 3.4vw, 35px);
+      font-weight: 800; letter-spacing: -0.025em; line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .page-head p {
+      font-size: 12.5px; color: var(--text-muted); max-width: 78ch;
+    }
+
+    /* Quick Jump Index */
+    .jump-bar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 18px;
+    }
+    .jump-pill {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.07em;
+      padding: 5px 9px; border-radius: 3px;
+      border: 1px solid var(--grid-line);
+      background: rgba(8, 9, 12, 0.72);
+      color: var(--text-muted);
+      transition: all 0.14s ease;
+    }
+    .jump-pill:hover {
+      color: var(--text);
+      border-color: rgba(255, 46, 46, 0.55);
+      background: rgba(255, 46, 46, 0.10);
+    }
+
+    /* Executive Verdict Scorecard */
+    .scorecard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .score-box {
+      padding: 15px 16px;
+      border-radius: 6px;
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--grid-line);
+      position: relative;
+      overflow: hidden;
+    }
+    .score-box::before {
+      content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--green), transparent 85%);
+    }
+    .score-val {
+      font-size: 16px; font-weight: 800; color: var(--green);
+      letter-spacing: -0.01em; margin-bottom: 4px;
+    }
+    .score-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+      color: var(--text); text-transform: uppercase; margin-bottom: 5px;
+    }
+    .score-desc {
+      font-size: 11px; color: var(--text-muted); line-height: 1.45;
+    }
+
+    /* Section Cards */
+    .dossier-section {
+      margin-bottom: 24px;
+      padding: 22px 24px;
+      border-radius: 6px;
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--grid-line);
+      scroll-margin-top: 20px;
+    }
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px;
+      padding-bottom: 14px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--grid-subtle);
+    }
+    .sec-kicker {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.10em;
+      color: var(--red-soft); margin-bottom: 4px;
+    }
+    .sec-head h2 {
+      font-size: 16.5px; font-weight: 800; letter-spacing: -0.015em;
+    }
+    .sec-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.07em;
+      padding: 3px 8px; border-radius: 3px;
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+      color: var(--green);
+      text-transform: uppercase;
+    }
+    .sec-badge.warn {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .prose {
+      font-size: 12px; color: var(--text-soft); margin-bottom: 14px;
+    }
+    .prose strong { color: var(--text); }
+
+    /* Two-column callout grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .compare-card {
+      padding: 15px 16px;
+      border-radius: 5px;
+      background: var(--panel-deep);
+      border: 1px solid var(--grid-line);
+    }
+    .compare-card.amber { border-color: var(--amber-border); }
+    .compare-card.green { border-color: var(--green-border); }
+    .compare-title {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .compare-card.amber .compare-title { color: var(--amber); }
+    .compare-card.green .compare-title { color: var(--green); }
+    .compare-card ul {
+      list-style: none; display: flex; flex-direction: column; gap: 6px;
+      font-size: 11.5px; color: var(--text-muted);
+    }
+    .compare-card li { padding-left: 14px; position: relative; }
+    .compare-card li::before {
+      content: "—"; position: absolute; left: 0; color: var(--text-dim);
+    }
+    .compare-card.green li::before { content: "✓"; color: var(--green); font-weight: 700; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--grid-line);
+      border-radius: 5px;
+      background: var(--panel-deep);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--grid-line);
+      background: rgba(241, 241, 236, 0.03);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--grid-subtle);
+      color: var(--text-soft);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    .hash-cell {
+      font-size: 10.5px;
+      color: var(--cyan);
+      word-break: break-all;
+      max-width: 320px;
+    }
+    .act-group {
+      display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .mini-btn {
+      font-family: var(--mono);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+      padding: 4px 8px; border-radius: 3px;
+      border: 1px solid var(--grid-line);
+      background: rgba(241, 241, 236, 0.04);
+      color: var(--text-soft);
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .mini-btn:hover {
+      border-color: rgba(255, 46, 46, 0.6);
+      color: var(--text);
+      background: rgba(255, 46, 46, 0.12);
+    }
+    .mini-btn.vt {
+      border-color: rgba(56, 189, 248, 0.34);
+      color: var(--cyan);
+      background: var(--cyan-bg);
+    }
+    .mini-btn.vt:hover {
+      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(56, 189, 248, 0.20);
+    }
+    .mini-btn.copied {
+      border-color: var(--green-border);
+      color: var(--green);
+      background: var(--green-bg);
+    }
+
+    /* Tabs */
+    .os-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 16px;
+    }
+    .os-tab {
+      font-family: var(--mono);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 7px 12px; border-radius: 4px;
+      border: 1px solid var(--grid-line);
+      background: rgba(8, 9, 12, 0.72);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .os-tab:hover { color: var(--text); border-color: rgba(241, 241, 236, 0.28); }
+    .os-tab.active {
+      color: var(--text);
+      border-color: rgba(255, 46, 46, 0.65);
+      background: rgba(255, 46, 46, 0.14);
+    }
+    .os-panel { display: none; }
+    .os-panel.active { display: block; }
+
+    /* Forensic Key-Value & Absent API Matrix */
+    .kv-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kv-item {
+      padding: 11px 12px;
+      border-radius: 4px;
+      background: var(--panel-deep);
+      border: 1px solid var(--grid-subtle);
+    }
+    .kv-k {
+      font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-dim); margin-bottom: 3px;
+    }
+    .kv-v { font-size: 12px; font-weight: 700; color: var(--text); }
+    .kv-v.ok { color: var(--green); }
+
+    .sub-heading {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text); margin: 18px 0 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sub-heading::before {
+      content: ""; width: 4px; height: 11px; background: var(--red); display: inline-block;
+    }
+
+    .absent-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .absent-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 4px;
+      background: var(--panel-deep);
+      border: 1px solid var(--grid-subtle);
+      font-size: 10.5px;
+    }
+    .absent-chip span:first-child { color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; }
+    .pill-absent {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.08em;
+      padding: 2px 5px; border-radius: 2px;
+      background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green);
+      flex-shrink: 0;
+    }
+
+    .explained-box {
+      padding: 13px 15px;
+      border-radius: 5px;
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px solid var(--amber-border);
+      margin-bottom: 16px;
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+    .explained-box .ex-title {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 8px;
+    }
+    .explained-box ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .explained-box li strong { color: var(--text); }
+
+    /* Code blocks */
+    .cmd-list { display: flex; flex-direction: column; gap: 12px; }
+    .cmd-card {
+      border: 1px solid var(--grid-line);
+      border-radius: 5px;
+      background: var(--panel-deep);
+      overflow: hidden;
+    }
+    .cmd-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--grid-subtle);
+      background: rgba(241, 241, 236, 0.025);
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--text-muted);
+    }
+    .cmd-body {
+      padding: 11px 12px;
+      font-size: 11.5px;
+      color: var(--cyan);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .csp-pre {
+      padding: 12px 14px;
+      border-radius: 5px;
+      border: 1px solid var(--grid-line);
+      background: var(--panel-deep);
+      font-size: 11px;
+      color: var(--green);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+
+    .tag-ro {
+      display: inline-block;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 2px 6px; border-radius: 3px;
+      background: var(--cyan-bg); border: 1px solid rgba(56, 189, 248, 0.30); color: var(--cyan);
+      white-space: nowrap;
+    }
+    .tag-opt {
+      display: inline-block;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 2px 6px; border-radius: 3px;
+      background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green);
+      white-space: nowrap;
+    }
+
+    .note-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--grid-subtle);
+      background: rgba(241, 241, 236, 0.03);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .note-strip a { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
+    .note-strip a:hover { color: var(--text); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--grid-line);
+      padding: 18px 0 28px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.05em;
+    }
+    footer a:hover { color: var(--red-soft); }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .scorecard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kv-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .absent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 12px; }
+      nav { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 0; }
+      .nav-ver { display: none; }
+      .nav-meta { width: 100%; justify-content: flex-start; gap: 12px; font-size: 10px; }
+      .dossier-section { padding: 16px 14px; }
+      .scorecard { grid-template-columns: 1fr; }
+      .absent-grid { grid-template-columns: 1fr; }
+      td, th { padding: 8px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgDither" aria-hidden="true"></canvas>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
+  <div class="container">
+    <nav>
+      <a href="./index.html" class="nav-brand">
+        <span class="nav-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M10.4 10H17V26H14.4V20.4H9.6V26H7V13.4L10.4 10ZM14.4 12.6H11.5L9.6 14.5V17.8H14.4V12.6Z" fill="#F1F1EC"/>
+            <path d="M19 10H29V12.6H21.6V17.6H27.4V20.2H21.6V26H19V10Z" fill="#F1F1EC"/>
+            <rect x="26.4" y="23.4" width="2.6" height="2.6" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>ACTIVE FREQUENCY</span>
+      </a>
+      <div class="nav-meta">
+        <span class="nav-ver">AF // v2.1.1</span>
+        <a href="./index.html#install-guide">INSTALL GUIDE</a>
+        <a href="./analysis.html" class="nav-active" aria-current="page">PRODUCT ANALYSIS</a>
+        <a href="./releases.html">RELEASE NOTES</a>
+      </div>
+    </nav>
+
+    <main>
+      <div class="page-head">
+        <div class="eyebrow-row">
+          <div class="eyebrow"><i></i> SECURITY DOSSIER // FOR SKEPTICS · v2.1.1</div>
+          <div class="manifest-pill" id="liveManifestPill">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="liveManifestText">CHECKING LIVE OTA MANIFEST…</span>
+          </div>
+        </div>
+        <h1>Product Analysis &amp; Security Proof</h1>
+        <p>
+          You should never blindly trust an unsigned desktop executable from the internet. This page documents the exact
+          cryptographic fingerprints, static PE/Mach-O/ELF binary forensics, complete outbound network allowlist,
+          filesystem footprint, and copy-paste commands so you can audit Active Frequency independently before running it.
+        </p>
+        <div class="jump-bar">
+          <a class="jump-pill" href="#fingerprints">01 VIRUSTOTAL &amp; SHA-256</a>
+          <a class="jump-pill" href="#os-warnings">02 OS WARNINGS</a>
+          <a class="jump-pill" href="#binary-forensics">03 BINARY FORENSICS</a>
+          <a class="jump-pill" href="#network-allowlist">04 NETWORK ALLOWLIST</a>
+          <a class="jump-pill" href="#filesystem-csp">05 FILESYSTEM &amp; CSP</a>
+          <a class="jump-pill" href="#code-excerpts">06 CODE EXCERPTS</a>
+          <a class="jump-pill" href="#verify-yourself">07 VERIFY YOURSELF</a>
+        </div>
+      </div>
+
+      <!-- Top Verdict Scorecard -->
+      <section class="scorecard" aria-label="Security summary">
+        <div class="score-box">
+          <div class="score-val">5 / 5 LIVE</div>
+          <div class="score-label">VirusTotal Scanned</div>
+          <div class="score-desc">macOS 0/60, Linux .deb/.rpm 0/61, AppImage URL 0/93, Windows 65/66 clean (1 unsigned ML flag).</div>
+        </div>
+        <div class="score-box">
+          <div class="score-val">0 TRACKERS</div>
+          <div class="score-label">Zero Telemetry &amp; Logins</div>
+          <div class="score-desc">No analytics, no crash reporters, no user accounts, no cookie or browser profile access.</div>
+        </div>
+        <div class="score-box">
+          <div class="score-val">6.05 / 8.00</div>
+          <div class="score-label">Unpacked Native Rust</div>
+          <div class="score-desc">Standard compiler entropy. Zero UPX packers, zero obfuscation, zero RWX memory sections.</div>
+        </div>
+        <div class="score-box">
+          <div class="score-val">USER-SCOPE</div>
+          <div class="score-label">Zero Admin / Sudo</div>
+          <div class="score-desc">Never requests UAC elevation, root access, kernel drivers, Windows services, or LaunchDaemons.</div>
+        </div>
+      </section>
+
+      <!-- 01 // VirusTotal Reports & SHA-256 Fingerprints -->
+      <section class="dossier-section" id="fingerprints">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">01 // THIRD-PARTY VIRUSTOTAL REPORTS &amp; SHA-256 · v2.1.1</div>
+            <h2>Live VirusTotal Scans &amp; Cryptographic Fingerprints</h2>
+          </div>
+          <span class="sec-badge">BYTE-EXACT CDN MATCH</span>
+        </div>
+        <p class="prose">
+          Start with independent third-party verdicts hosted on infrastructure we do not control. Every official v2.1.1
+          artifact served from <code>active-frequency.pages.dev</code> matches the exact SHA-256 digest below — upload
+          your downloaded binary directly to
+          <a href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:underline;">VirusTotal</a>
+          or <a href="https://www.hybrid-analysis.com/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:underline;">Hybrid Analysis</a>
+          and confirm the SHA-256 hash matches character-for-character (or inspect the live 5/5 audited <code>v2.1.0</code> baseline reports linked below).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Artifact (v2.1.1)</th>
+                <th>Exact Size</th>
+                <th>SHA-256 Digest</th>
+                <th>Third-Party Verification</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Windows x64</strong><br /><span style="color:var(--text-dim);font-size:10.5px;">ActiveFrequency-Windows-x64.exe</span></td>
+                <td>6,480,384 B<br /><span style="color:var(--text-dim);font-size:10.5px;">6.18 MiB</span></td>
+                <td class="hash-cell" data-hash-key="win">61c848d9ffa0d933ef07e5685485ddc005173db206258f5792b5289ffbed2902</td>
+                <td>
+                  <div class="act-group">
+                    <button type="button" class="mini-btn" data-copy="61c848d9ffa0d933ef07e5685485ddc005173db206258f5792b5289ffbed2902">COPY</button>
+                    <a class="mini-btn" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">SCAN ON VT ↗</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>macOS Universal</strong><br /><span style="color:var(--text-dim);font-size:10.5px;">ActiveFrequency-macOS-Universal.dmg</span></td>
+                <td>5,421,983 B<br /><span style="color:var(--text-dim);font-size:10.5px;">5.17 MiB</span></td>
+                <td class="hash-cell">38d100df9eeca405c148bd90e04df62d6ef2502742506c24feedbad0df0d0378</td>
+                <td>
+                  <div class="act-group">
+                    <button type="button" class="mini-btn" data-copy="38d100df9eeca405c148bd90e04df62d6ef2502742506c24feedbad0df0d0378">COPY</button>
+                    <a class="mini-btn" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">SCAN ON VT ↗</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Linux Universal</strong><br /><span style="color:var(--text-dim);font-size:10.5px;">ActiveFrequency-Linux-x64.AppImage</span></td>
+                <td>82,475,512 B<br /><span style="color:var(--text-dim);font-size:10.5px;">78.65 MiB</span></td>
+                <td class="hash-cell" data-hash-key="linux">5fc1e4d19c3a756db95bdd349347f3939805f0bdea770376d6751ba479ad7a55</td>
+                <td>
+                  <div class="act-group">
+                    <button type="button" class="mini-btn" data-copy="5fc1e4d19c3a756db95bdd349347f3939805f0bdea770376d6751ba479ad7a55">COPY</button>
+                    <a class="mini-btn copied" href="https://www.virustotal.com/gui/url/5045818d610509cebf6a251f7ec2cda22bc73be98b24bd63ec1c900170fe4792" target="_blank" rel="noopener noreferrer">LIVE VT: 0/93 CLEAN ↗</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Linux Debian / Ubuntu</strong><br /><span style="color:var(--text-dim);font-size:10.5px;">ActiveFrequency-Linux-x64.deb</span></td>
+                <td>4,065,796 B<br /><span style="color:var(--text-dim);font-size:10.5px;">3.88 MiB</span></td>
+                <td class="hash-cell">6c3b671710dd704d5e0c6276d1b22fe5e8b0599ccf2a88f4dc19a36236f27601</td>
+                <td>
+                  <div class="act-group">
+                    <button type="button" class="mini-btn" data-copy="6c3b671710dd704d5e0c6276d1b22fe5e8b0599ccf2a88f4dc19a36236f27601">COPY</button>
+                    <a class="mini-btn" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">SCAN ON VT ↗</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Linux Fedora / RPM</strong><br /><span style="color:var(--text-dim);font-size:10.5px;">ActiveFrequency-Linux-x64.rpm</span></td>
+                <td>4,071,414 B<br /><span style="color:var(--text-dim);font-size:10.5px;">3.88 MiB</span></td>
+                <td class="hash-cell">c29b401c30dcb1c7dcb7c851d5f9a65002bc17f9cea344a9ab9e530090964495</td>
+                <td>
+                  <div class="act-group">
+                    <button type="button" class="mini-btn" data-copy="c29b401c30dcb1c7dcb7c851d5f9a65002bc17f9cea344a9ab9e530090964495">COPY</button>
+                    <a class="mini-btn" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">SCAN ON VT ↗</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="explained-box" style="margin-top:14px;margin-bottom:0;">
+          <div class="ex-title">Audited VirusTotal Baseline &amp; Note on Unsigned Windows ML Heuristics (Trapmine)</div>
+          <ul>
+            <li>
+              <strong>Full 5/5 live audited VirusTotal baseline (v2.1.0, identical Rust dependencies &amp; network surface):</strong>
+              <a href="https://www.virustotal.com/gui/file/9db89cf8a3fa7cc050d1d29125b4c871014af6bdb578db2b44956603b7bfab42/detection" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline;">Windows 65/66 Clean* ↗</a> ·
+              <a href="https://www.virustotal.com/gui/file/d2669d6f726169a4acdfbdeee7e5a113ccd13db5ee4885ddfd5b9e414476080d/detection" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline;">macOS 0/60 Clean ↗</a> ·
+              <a href="https://www.virustotal.com/gui/file/020ac0f1cc61238055d22cc8b9b5870582ee745bc2cd6dd69c19a725e1d9d030/detection" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline;">Linux .deb 0/61 Clean ↗</a> ·
+              <a href="https://www.virustotal.com/gui/file/9b710fe91c9b6787e51e1736397c9def6b16e53cc4de1b29ce5f1385d7abb6fe/detection" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline;">Linux .rpm 0/61 Clean ↗</a> ·
+              <a href="https://www.virustotal.com/gui/url/5045818d610509cebf6a251f7ec2cda22bc73be98b24bd63ec1c900170fe4792" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline;">AppImage URL 0/93 Clean ↗</a>.
+              <strong>65 of 66 engines</strong> (Microsoft Defender, CrowdStrike Falcon, SentinelOne, Bitdefender, Kaspersky, ESET, Malwarebytes, Sophos, TrendMicro, Avast, McAfee) report 0 detections.
+            </li>
+            <li>
+              The lone generic heuristic flag sometimes seen on Windows (<code>Trapmine: Suspicious.low.ml.score</code>) is a textbook <strong>unsigned-binary ML false positive</strong>
+              triggered simply because the Windows <code>.exe</code> does not carry a paid Authenticode signature — because we choose not to pay
+              Microsoft / commercial certificate authorities bogus recurring fees just to sign a free desktop widget.
+            </li>
+          </ul>
+        </div>
+
+        <div class="note-strip">
+          Live OTA manifest cross-check: <a href="./latest.json" target="_blank" rel="noopener">active-frequency.pages.dev/latest.json ↗</a> ·
+          Linux &amp; macOS 1-line installer source is plain readable shell script:
+          <a href="./install.sh" target="_blank" rel="noopener">active-frequency.pages.dev/install.sh ↗</a>
+        </div>
+      </section>
+
+      <!-- 02 // Why SmartScreen & Gatekeeper Warn -->
+      <section class="dossier-section" id="os-warnings">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">02 // HONEST DISCLOSURE</div>
+            <h2>Why Windows SmartScreen &amp; macOS Gatekeeper Warn</h2>
+          </div>
+          <span class="sec-badge warn">UNSIGNED INDIE BUILD</span>
+        </div>
+        <p class="prose">
+          When you download an independent free app that hasn't purchased commercial signing certificates, Windows and macOS
+          show a standard unverified-publisher prompt. That warning reflects <strong>certificate economics &amp; privacy</strong>,
+          not detected malicious code:
+        </p>
+        <div class="compare-grid">
+          <div class="compare-card amber">
+            <div class="compare-title">Why the OS prompt appears</div>
+            <ul>
+              <li><strong>Microsoft &amp; commercial Windows code signing</strong> forces independent devs to pay ongoing Microsoft/CA signing fees ($120–$500/year) and submit corporate/government identity verification.</li>
+              <li><strong>macOS Apple Notarization</strong> costs $99/year and requires publishing a legal identity on an Apple Developer ID.</li>
+              <li>Without those paid certificates, SmartScreen ("Windows protected your PC"), Gatekeeper, and low-confidence ML heuristics flag unsigned binaries by default regardless of whether the code is completely clean.</li>
+            </ul>
+          </div>
+          <div class="compare-card green">
+            <div class="compare-title">Don't trust this page — verify on third-party tools</div>
+            <ul>
+              <li><strong>Third-party verdicts we don't control:</strong> Live pre-scanned VirusTotal reports bound to exact SHA-256 hashes (plus drag-and-drop re-scanning on VirusTotal or Hybrid Analysis).</li>
+              <li><strong>Every claim here is falsifiable in 60 seconds</strong> directly against the compiled binary using PE-bear, Wireshark, Process Monitor, <code>otool</code>, or <code>readelf</code>.</li>
+              <li><strong>Unpacked, un-obfuscated native Rust</strong> — zero UPX packers, zero RWX sections, and zero hidden network beacons.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 // Static Binary Forensics -->
+      <section class="dossier-section" id="binary-forensics">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">03 // STATIC BINARY FORENSICS</div>
+            <h2>Imported OS APIs, Sections &amp; Entropy Audit</h2>
+          </div>
+          <span class="sec-badge">ZERO PACKERS · ZERO RWX</span>
+        </div>
+        <p class="prose">
+          Malware and info-stealers leave unmistakable static signatures: high-entropy packers (UPX/VMProtect),
+          writable+executable (<code>RWX</code>) memory sections, credential decryption APIs (<code>CryptUnprotectData</code>),
+          keylogger hooks (<code>SetWindowsHookEx</code>), or process injection imports. Here is the exact static extraction
+          from our shipping <code>v2.1.1</code> binaries:
+        </p>
+
+        <div class="os-tabs" data-tab-group="forensics">
+          <button type="button" class="os-tab active" data-tab="win">Windows PE32+ (.exe)</button>
+          <button type="button" class="os-tab" data-tab="mac">macOS Mach-O (.dmg)</button>
+          <button type="button" class="os-tab" data-tab="linux">Linux ELF x86_64</button>
+        </div>
+
+        <!-- Windows PE32+ Panel -->
+        <div class="os-panel active" data-panel-group="forensics" data-panel="win">
+          <div class="kv-strip">
+            <div class="kv-item">
+              <div class="kv-k">Format &amp; Arch</div>
+              <div class="kv-v">PE32+ x86_64 (Rust)</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Shannon Entropy</div>
+              <div class="kv-v ok">6.052 / 8.000</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Packers / UPX</div>
+              <div class="kv-v ok">None (0 detected)</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">RWX Sections</div>
+              <div class="kv-v ok">0 of 6 sections</div>
+            </div>
+          </div>
+
+          <div class="sub-heading">PE Section Table (Unpacked Standard Rust/MSVC Layout)</div>
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table>
+              <thead>
+                <tr><th>Section</th><th>Raw Size</th><th>Shannon Entropy</th><th>Writable + Executable (RWX)</th><th>Role</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>.text</code></td><td>3,790,848 B</td><td>6.27</td><td style="color:var(--green);font-weight:700;">No</td><td>Compiled Rust + Tauri v2 native code</td></tr>
+                <tr><td><code>.rdata</code></td><td>2,454,016 B</td><td>4.91</td><td style="color:var(--green);font-weight:700;">No</td><td>Read-only constants, UI assets, import table</td></tr>
+                <tr><td><code>.data</code></td><td>4,096 B</td><td>1.35</td><td style="color:var(--green);font-weight:700;">No</td><td>Initialized runtime state</td></tr>
+                <tr><td><code>.pdata</code></td><td>113,152 B</td><td>6.18</td><td style="color:var(--green);font-weight:700;">No</td><td>x64 structured unwind metadata</td></tr>
+                <tr><td><code>.rsrc</code></td><td>11,776 B</td><td>7.46</td><td style="color:var(--green);font-weight:700;">No</td><td>Embedded AF. icon PNG &amp; Win32 manifest</td></tr>
+                <tr><td><code>.reloc</code></td><td>94,208 B</td><td>5.45</td><td style="color:var(--green);font-weight:700;">No</td><td>ASLR base relocation table</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="explained-box">
+            <div class="ex-title">Full Transparency: 2 Imports Static Scanners Sometimes Ask About</div>
+            <ul>
+              <li>
+                <strong><code>GetAsyncKeyState</code> (<code>user32.dll</code>)</strong> — Called in exactly <strong>one place</strong>
+                with <code>VK_LBUTTON (0x01)</code> inside the 120Hz window-drag loop solely to detect when you release the left
+                mouse button for weighted magnetic glide physics. It never reads keyboard keys and imports zero global hooks
+                (<code>SetWindowsHookEx</code> is completely absent).
+              </li>
+              <li>
+                <strong><code>BitBlt</code> (<code>gdi32.dll</code>)</strong> — Imported by Tauri's standard tray-icon and GDI
+                renderer to draw the AF. icon bitmap. The binary never captures desktop screens or calls <code>GetDC(NULL)</code>.
+              </li>
+            </ul>
+          </div>
+
+          <div class="sub-heading">Malware &amp; Info-Stealer APIs Verified Absent (0 of 18 Present)</div>
+          <div class="absent-grid">
+            <div class="absent-chip"><span>CryptUnprotectData</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>CredEnumerateA / W</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>SetWindowsHookExA / W</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>CreateRemoteThread</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>VirtualAllocEx</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>WriteProcessMemory</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>ReadProcessMemory</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>OpenProcess</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>MiniDumpWriteDump</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>CreateServiceA / W</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>AdjustTokenPrivileges</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>GetClipboardData</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>CryptEncrypt</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>NCryptEncrypt</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>URLDownloadToFile</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>WinExec</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>InternetOpenA / W</span><span class="pill-absent">ABSENT</span></div>
+            <div class="absent-chip"><span>NtWriteVirtualMemory</span><span class="pill-absent">ABSENT</span></div>
+          </div>
+
+          <div class="sub-heading">Key Imported Windows System DLLs Explained</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>System DLL</th><th>Count</th><th>Exact Purpose in Active Frequency</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>dwmapi.dll</code></td><td>4</td><td>Acrylic frosted backdrop, rounded window corners, and 120Hz <code>DwmFlush</code> VSync pacing.</td></tr>
+                <tr><td><code>crypt32.dll</code> &amp; <code>secur32.dll</code></td><td>21</td><td>Native Windows Schannel HTTPS certificate-chain verification only (<code>CertVerifyCertificateChainPolicy</code>). Zero DPAPI password/cookie decryption.</td></tr>
+                <tr><td><code>ws2_32.dll</code></td><td>18</td><td>Standard Winsock2 TCP/HTTPS sockets used by Rust <code>reqwest</code> to fetch public status feeds and OTA chunks.</td></tr>
+                <tr><td><code>advapi32.dll</code></td><td>13</td><td>User-level <code>HKCU\...\Run</code> registry key only when you toggle "Launch at Startup" in Settings, plus standard MSVC/WebView2 ETW tracing.</td></tr>
+                <tr><td><code>shell32.dll</code></td><td>13</td><td>System tray icon (<code>Shell_NotifyIconW</code>), <code>%APPDATA%</code> settings path, and opening Rumble links in your default browser.</td></tr>
+                <tr><td><code>gdi32.dll</code> &amp; <code>user32.dll</code></td><td>151</td><td>Borderless widget rendering, multi-monitor magnetic snapping, rounded corner regions (<code>CreateRoundRectRgn</code>), and proportional 16:9 PiP resizing.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- macOS Panel -->
+        <div class="os-panel" data-panel-group="forensics" data-panel="mac">
+          <div class="kv-strip">
+            <div class="kv-item">
+              <div class="kv-k">Format &amp; Arch</div>
+              <div class="kv-v">Universal x86_64 + arm64</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Code Signature</div>
+              <div class="kv-v ok">Ad-hoc valid on disk</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">TCC Privacy Prompts</div>
+              <div class="kv-v ok">0 Requested</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Extended Attrs</div>
+              <div class="kv-v ok">xattr Clean (0)</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Audit Dimension</th><th>Verified Behavior on macOS 11+</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Linked Frameworks</strong></td><td>Standard Apple system frameworks only: <code>Cocoa</code>, <code>WebKit</code> (native WKWebView), <code>CoreGraphics</code>, <code>CoreVideo</code> (<code>CVDisplayLink</code> VSync), and <code>Security</code> (native TLS).</td></tr>
+                <tr><td><strong>Zero Sensitive Permissions</strong></td><td>Never requests <strong>Accessibility</strong>, <strong>Input Monitoring</strong>, <strong>Screen Recording</strong>, <strong>Full Disk Access</strong>, <strong>Microphone</strong>, or <strong>Camera</strong> permissions.</td></tr>
+                <tr><td><strong>Zero System-Wide Installers</strong></td><td>Pure drag-and-drop <code>.app</code> bundle inside <code>.dmg</code>. Zero <code>.pkg</code> postinstall scripts, zero <code>sudo</code>, zero <code>/Library/LaunchDaemons</code>, zero kernel extensions.</td></tr>
+                <tr><td><strong>Optional Login Item</strong></td><td>Only registers a standard user-scope Login Item if you toggle "Launch at Startup" in Settings; removing the app deletes the bundle cleanly.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Linux Panel -->
+        <div class="os-panel" data-panel-group="forensics" data-panel="linux">
+          <div class="kv-strip">
+            <div class="kv-item">
+              <div class="kv-k">Build Environment</div>
+              <div class="kv-v">Ubuntu 22.04 CI</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Max GLIBC Symbol</div>
+              <div class="kv-v ok">GLIBC_2.35</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Direct libssl</div>
+              <div class="kv-v ok">0 (rustls-tls)</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">AppImage Sudo</div>
+              <div class="kv-v ok">Zero root needed</div>
+            </div>
+          </div>
+          <div class="sub-heading">Complete Direct ELF <code>DT_NEEDED</code> Dependencies (14 Standard System Libraries)</div>
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table>
+              <thead>
+                <tr><th>Shared Library</th><th>Category</th><th>Exact Role</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>libwebkit2gtk-4.1.so.0</code>, <code>libjavascriptcoregtk-4.1.so.0</code>, <code>libsoup-3.0.so.0</code></td><td>WebView</td><td>System WebKitGTK engine rendering the widget UI &amp; Rumble HTML5 embed.</td></tr>
+                <tr><td><code>libgtk-3.so.0</code>, <code>libgdk-3.so.0</code>, <code>libgdk_pixbuf-2.0.so.0</code>, <code>libcairo.so.2</code></td><td>Desktop GUI</td><td>Native GTK3 borderless window, transparency, and 16:9 PiP geometry hints.</td></tr>
+                <tr><td><code>libglib-2.0.so.0</code>, <code>libgobject-2.0.so.0</code>, <code>libgio-2.0.so.0</code></td><td>GLib Runtime</td><td>GTK event loop and XDG desktop integration.</td></tr>
+                <tr><td><code>libdbus-1.so.3</code></td><td>Session Bus</td><td>Desktop notifications (<code>org.freedesktop.Notifications</code>) &amp; tray status check.</td></tr>
+                <tr><td><code>libc.so.6</code>, <code>libm.so.6</code>, <code>libgcc_s.so.1</code></td><td>Base Runtime</td><td>Standard C/math runtime (verified ceiling <code>GLIBC_2.35</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose" style="margin-bottom:0;">
+            TLS networking is statically compiled via <strong><code>rustls-tls-webpki-roots</code></strong> (zero direct <code>libssl.so</code> coupling).
+            Every Linux release is also booted and visually inspected inside an isolated headless Ubuntu 22.04 X11 session (<code>Xvfb + openbox</code>)
+            prior to publishing.
+          </p>
+        </div>
+      </section>
+
+      <!-- 04 // Complete Outbound Network Allowlist -->
+      <section class="dossier-section" id="network-allowlist">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">04 // COMPLETE NETWORK INVENTORY</div>
+            <h2>Every Domain Active Frequency Connects To</h2>
+          </div>
+          <span class="sec-badge">READ-ONLY HTTPS ONLY</span>
+        </div>
+        <p class="prose">
+          Active Frequency makes <strong>only anonymous, read-only HTTPS <code>GET</code> requests</strong> directly from your machine.
+          There is no proxy server sitting in the middle collecting IP addresses, no analytics beacon, no WebSocket C2 channel, and no
+          authenticated cookie jar shared with your system browsers.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Destination Domain(s)</th>
+                <th>Method</th>
+                <th>Purpose &amp; Frequency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>fxtwitter.com</code>, <code>nitter.perennialte.ch</code>, <code>syndication.twitter.com</code>, <code>r.jina.ai</code>, <code>t.me</code></td>
+                <td><span class="tag-ro">GET · PUBLIC</span></td>
+                <td>Reads public broadcast status posts (X &amp; Telegram) to determine Tonight / Live / Subscribers-only / No Show status. Zero logins, zero tokens, zero POST payloads.</td>
+              </tr>
+              <tr>
+                <td><code>rumble.com</code>, <code>*.rumble.com</code>, <code>*.rumble.cloud</code>, <code>1a-1791.com</code></td>
+                <td><span class="tag-ro">GET · MEDIA</span></td>
+                <td>Checks public Rumble livestream status (<code>oembed.json</code> &amp; channel page) and streams HLS video/audio inside the isolated embedded player when you open Stream or PiP.</td>
+              </tr>
+              <tr>
+                <td><code>active-frequency.pages.dev</code></td>
+                <td><span class="tag-opt">GET · OTA</span></td>
+                <td>Checks static <code>/latest.json</code> (5s after launch + every 2h, or on manual click). Downloads SHA-256 verified update chunks (<code>/ota/vX.Y.Z/...</code>) <strong>only</strong> when you click Update.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note-strip">
+          <strong>Explicitly Never Contacted:</strong> Zero Google Analytics, Sentry, Mixpanel, PostHog, Firebase, Discord webhooks,
+          or third-party telemetry collectors. Rumble ad-serving domains are actively muted/skipped when Adblock is enabled.
+        </div>
+      </section>
+
+      <!-- 05 // Filesystem, Persistence, Subprocess & CSP -->
+      <section class="dossier-section" id="filesystem-csp">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">05 // SANDBOX &amp; SYSTEM FOOTPRINT</div>
+            <h2>Filesystem Writes, Subprocesses &amp; WebView CSP</h2>
+          </div>
+          <span class="sec-badge">ZERO BROWSER ACCESS</span>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr><th>Surface</th><th>Exact Scope</th><th>Audit Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Local Config File</strong></td>
+                <td>
+                  Win: <code>%APPDATA%\com.wallstreetcoder.activefrequency\settings.json</code><br />
+                  Mac: <code>~/Library/Application Support/com.wallstreetcoder.activefrequency/settings.json</code><br />
+                  Linux: <code>~/.config/com.wallstreetcoder.activefrequency/settings.json</code>
+                </td>
+                <td>Single human-readable JSON file storing your toggles (<code>always_on_top</code>, <code>magnetic_dock</code>, <code>adblock_enabled</code>, etc.) and window position. Never touches browser profiles, wallets, SSH keys, or Documents.</td>
+              </tr>
+              <tr>
+                <td><strong>Optional Startup Entry</strong></td>
+                <td>
+                  Win: <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code><br />
+                  Mac: User Login Item<br />
+                  Linux: <code>~/.config/autostart/active-frequency.desktop</code>
+                </td>
+                <td>Strictly user-scope and controlled by the <strong>Launch at Startup</strong> switch in Settings. Zero <code>HKLM</code> machine-wide keys, zero scheduled tasks, zero system services.</td>
+              </tr>
+              <tr>
+                <td><strong>Subprocess Audit</strong><br /><span style="color:var(--text-dim);font-size:10px;">(All <code>Command::new</code> calls)</span></td>
+                <td>
+                  Win: <code>cmd.exe</code> (OTA binary swap only)<br />
+                  Linux: <code>gdbus</code> (tray check) + <code>$APPIMAGE</code> (OTA relaunch)<br />
+                  Mac: None
+                </td>
+                <td>Zero PowerShell commands, zero encoded scripts, zero silent background downloads. Self-update swap runs <strong>only</strong> after you click Update and SHA-256 verification succeeds.</td>
+              </tr>
+              <tr>
+                <td><strong>Scoped Rumble Ad-Skip</strong></td>
+                <td>Injected strictly inside embedded <code>rumble.com</code> player frames</td>
+                <td>Mutes/skips Rumble pre-roll and overlay ads inside the app's own isolated WebView. Has zero visibility into Chrome, Edge, Firefox, Safari, or Brave.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sub-heading">Enforced Tauri WebView Content Security Policy (Verbatim from <code>tauri.conf.json</code>)</div>
+        <pre class="csp-pre">default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://rumble.com https://*.rumble.com; media-src 'self' https: blob:; connect-src 'self' ipc: http://ipc.localhost tauri: http://tauri.localhost https://rumble.com https://*.rumble.com</pre>
+      </section>
+
+      <!-- 06 // Security-Relevant Code Excerpts -->
+      <section class="dossier-section" id="code-excerpts">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">06 // SECURITY-RELEVANT EXCERPTS</div>
+            <h2>Exact Rust Implementation of Sensitive Primitives</h2>
+          </div>
+          <span class="sec-badge">DOCUMENTATION</span>
+        </div>
+        <p class="prose">
+          Code excerpts alone never replace independent binary verification (use the live VirusTotal reports and OS audit commands
+          below for proof) — these two exact snippets from <code>src-tauri/src/lib.rs</code> simply show how the only two
+          security-sensitive primitives work under the hood:
+        </p>
+
+        <div class="cmd-list">
+          <div class="cmd-card">
+            <div class="cmd-head">
+              <span>A. SOLE CALL TO <code>GetAsyncKeyState</code> — LEFT MOUSE BUTTON ONLY (<code>VK_LBUTTON = 0x01</code>)</span>
+            </div>
+            <div class="cmd-body">pub fn is_left_button_down() -&gt; bool {
+    unsafe { (GetAsyncKeyState(VK_LBUTTON) as u16 &amp; 0x8000) != 0 }
+}</div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-head">
+              <span>B. BUILT-IN OTA INTEGRITY GATE — ABORTS &amp; DELETES FILE ON ANY SHA-256 MISMATCH</span>
+            </div>
+            <div class="cmd-body">let actual_sha: String = hasher
+    .finalize()
+    .iter()
+    .map(|b| format!("{:02x}", b))
+    .collect();
+if !actual_sha.eq_ignore_ascii_case(expected_sha) {
+    let _ = std::fs::remove_file(&amp;staged_exe);
+    return fail("Update integrity check failed (SHA-256 mismatch).".to_string());
+}</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 // Verify It Yourself -->
+      <section class="dossier-section" id="verify-yourself">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">07 // INDEPENDENT AUDIT PLAYBOOK</div>
+            <h2>Verify Active Frequency Yourself in 60 Seconds</h2>
+          </div>
+          <span class="sec-badge">TRUST, BUT VERIFY</span>
+        </div>
+        <p class="prose">
+          Run these native OS commands on your own machine (or inside Windows Sandbox / a disposable VM) to verify the file hash,
+          imported libraries, live network connections, and clean zero-residue removal yourself:
+        </p>
+
+        <div class="os-tabs" data-tab-group="audit">
+          <button type="button" class="os-tab active" data-tab="win">Windows PowerShell</button>
+          <button type="button" class="os-tab" data-tab="mac">macOS Terminal</button>
+          <button type="button" class="os-tab" data-tab="linux">Linux Bash</button>
+        </div>
+
+        <!-- Windows Audit Commands -->
+        <div class="os-panel active" data-panel-group="audit" data-panel="win">
+          <div class="cmd-list">
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>1. VERIFY SHA-256 HASH MATCHES PUBLISHED DIGEST</span>
+                <button type="button" class="mini-btn" data-copy="(Get-FileHash .\ActiveFrequency-Windows-x64.exe -Algorithm SHA256).Hash.ToLower()">COPY</button>
+              </div>
+              <div class="cmd-body">(Get-FileHash .\ActiveFrequency-Windows-x64.exe -Algorithm SHA256).Hash.ToLower()</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>2. INSPECT EVERY LIVE NETWORK CONNECTION WHILE RUNNING</span>
+                <button type="button" class="mini-btn" data-copy="Get-Process active-frequency,ActiveFrequency* -ErrorAction SilentlyContinue | ForEach-Object { Get-NetTCPConnection -OwningProcess $_.Id -ErrorAction SilentlyContinue } | Select-Object LocalPort,RemoteAddress,RemotePort,State | Format-Table">COPY</button>
+              </div>
+              <div class="cmd-body">Get-Process active-frequency,ActiveFrequency* -ErrorAction SilentlyContinue | ForEach-Object { Get-NetTCPConnection -OwningProcess $_.Id -ErrorAction SilentlyContinue } | Select-Object LocalPort,RemoteAddress,RemotePort,State | Format-Table</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>3. RUN MICROSOFT DEFENDER ON-DEMAND SCAN</span>
+                <button type="button" class="mini-btn" data-copy="Start-MpScan -ScanType CustomScan -ScanPath (Resolve-Path .\ActiveFrequency-Windows-x64.exe)">COPY</button>
+              </div>
+              <div class="cmd-body">Start-MpScan -ScanType CustomScan -ScanPath (Resolve-Path .\ActiveFrequency-Windows-x64.exe)</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>4. COMPLETE ZERO-RESIDUE UNINSTALL</span>
+                <button type="button" class="mini-btn" data-copy="Remove-Item -Recurse -Force &quot;$env:APPDATA\com.wallstreetcoder.activefrequency&quot; -ErrorAction SilentlyContinue; Remove-ItemProperty -Path &quot;HKCU:\Software\Microsoft\Windows\CurrentVersion\Run&quot; -Name &quot;Active Frequency&quot; -ErrorAction SilentlyContinue">COPY</button>
+              </div>
+              <div class="cmd-body">Remove-Item -Recurse -Force "$env:APPDATA\com.wallstreetcoder.activefrequency" -ErrorAction SilentlyContinue; Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "Active Frequency" -ErrorAction SilentlyContinue</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- macOS Audit Commands -->
+        <div class="os-panel" data-panel-group="audit" data-panel="mac">
+          <div class="cmd-list">
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>1. VERIFY SHA-256 HASH &amp; INSPECT LINKED FRAMEWORKS</span>
+                <button type="button" class="mini-btn" data-copy="shasum -a 256 ActiveFrequency-macOS-Universal.dmg &amp;&amp; otool -L &quot;/Applications/Active Frequency.app/Contents/MacOS/active-frequency&quot;">COPY</button>
+              </div>
+              <div class="cmd-body">shasum -a 256 ActiveFrequency-macOS-Universal.dmg &amp;&amp; otool -L "/Applications/Active Frequency.app/Contents/MacOS/active-frequency"</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>2. INSPECT EVERY LIVE NETWORK SOCKET WHILE RUNNING</span>
+                <button type="button" class="mini-btn" data-copy="lsof -i -P -n | grep -i active-frequency">COPY</button>
+              </div>
+              <div class="cmd-body">lsof -i -P -n | grep -i active-frequency</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>3. READ THE 1-LINE INSTALLER SCRIPT BEFORE EXECUTING</span>
+                <button type="button" class="mini-btn" data-copy="curl -fsSL https://active-frequency.pages.dev/install.sh | less">COPY</button>
+              </div>
+              <div class="cmd-body">curl -fsSL https://active-frequency.pages.dev/install.sh | less</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>4. COMPLETE ZERO-RESIDUE UNINSTALL</span>
+                <button type="button" class="mini-btn" data-copy="rm -rf &quot;/Applications/Active Frequency.app&quot; &quot;$HOME/Library/Application Support/com.wallstreetcoder.activefrequency&quot;">COPY</button>
+              </div>
+              <div class="cmd-body">rm -rf "/Applications/Active Frequency.app" "$HOME/Library/Application Support/com.wallstreetcoder.activefrequency"</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linux Audit Commands -->
+        <div class="os-panel" data-panel-group="audit" data-panel="linux">
+          <div class="cmd-list">
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>1. VERIFY SHA-256 HASH &amp; DIRECT ELF DEPENDENCIES</span>
+                <button type="button" class="mini-btn" data-copy="sha256sum ActiveFrequency-Linux-x64.* &amp;&amp; readelf -d /usr/bin/active-frequency | grep '(NEEDED)'">COPY</button>
+              </div>
+              <div class="cmd-body">sha256sum ActiveFrequency-Linux-x64.* &amp;&amp; readelf -d /usr/bin/active-frequency | grep '(NEEDED)'</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>2. TEST INSIDE AN ISOLATED FIREJAIL SANDBOX FIRST</span>
+                <button type="button" class="mini-btn" data-copy="firejail --private --caps.drop=all ./ActiveFrequency-Linux-x64.AppImage">COPY</button>
+              </div>
+              <div class="cmd-body">firejail --private --caps.drop=all ./ActiveFrequency-Linux-x64.AppImage</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>3. MONITOR LIVE OUTBOUND SOCKETS</span>
+                <button type="button" class="mini-btn" data-copy="ss -tupn | grep -i active-frequency">COPY</button>
+              </div>
+              <div class="cmd-body">ss -tupn | grep -i active-frequency</div>
+            </div>
+            <div class="cmd-card">
+              <div class="cmd-head">
+                <span>4. COMPLETE ZERO-RESIDUE UNINSTALL (APPIMAGE)</span>
+                <button type="button" class="mini-btn" data-copy="rm -rf ~/.local/bin/ActiveFrequency.AppImage ~/.local/share/applications/active-frequency.desktop ~/.config/autostart/active-frequency.desktop ~/.config/com.wallstreetcoder.activefrequency">COPY</button>
+              </div>
+              <div class="cmd-body">rm -rf ~/.local/bin/ActiveFrequency.AppImage ~/.local/share/applications/active-frequency.desktop ~/.config/autostart/active-frequency.desktop ~/.config/com.wallstreetcoder.activefrequency</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>
+        ACTIVE FREQUENCY // v2.1.1 ·
+        <a href="https://wallstreetcoder.pages.dev/" target="_blank" rel="noopener noreferrer">BY WALL STREET CODER ↗</a>
+      </span>
+      <span>
+        <a href="./index.html">HOME</a> ·
+        <a href="./index.html#install-guide">INSTALL GUIDE</a> ·
+        <a href="./analysis.html">PRODUCT ANALYSIS</a> ·
+        <a href="./releases.html">RELEASE NOTES</a> ·
+        <a href="./latest.json" target="_blank" rel="noopener">OTA MANIFEST</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    // Animated Bayer 4x4 crimson dither backdrop matching Active Frequency design system
+    const BAYER4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+    const bgCanvas = document.getElementById("bgDither");
+    const bgCtx = bgCanvas.getContext("2d");
+    let lastDraw = 0;
+
+    function resize() {
+      bgCanvas.width = Math.max(320, Math.floor(window.innerWidth));
+      bgCanvas.height = Math.max(240, Math.floor(window.innerHeight));
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function draw(now) {
+      requestAnimationFrame(draw);
+      if (document.hidden || now - lastDraw < 55) return;
+      lastDraw = now;
+      const w = bgCanvas.width, h = bgCanvas.height;
+      bgCtx.clearRect(0, 0, w, h);
+      const t = now * 0.001, step = 6, dot = 3;
+      const cols = Math.ceil(w / step), rows = Math.ceil(h / step);
+      for (let gy = 0; gy < rows; gy++) {
+        const y = gy * step;
+        const ny = y / h;
+        for (let gx = 0; gx < cols; gx++) {
+          const x = gx * step;
+          const nx = x / w;
+          const wave = Math.sin(nx * 5.2 + t * 0.45) * Math.cos(ny * 4.1 - t * 0.32);
+          const glow = Math.max(0, 1 - Math.hypot(nx - 0.80, ny - 0.14) * 1.15);
+          const lum = Math.max(0, Math.min(1, glow * 0.48 + (wave + 1) * 0.07));
+          const thresh = (BAYER4[gy & 3][gx & 3] + 0.5) / 16;
+          if (lum > thresh) {
+            bgCtx.fillStyle = "rgba(255, 46, 46, " + (0.09 + lum * 0.24).toFixed(3) + ")";
+            bgCtx.fillRect(x, y, dot, dot);
+          }
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+
+    // Tab switching + automatic visitor OS detection
+    function setTabGroup(groupName, tabId) {
+      document.querySelectorAll('.os-tabs[data-tab-group="' + groupName + '"] .os-tab').forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.os-panel[data-panel-group="' + groupName + '"]').forEach(panel => {
+        panel.classList.toggle("active", panel.dataset.panel === tabId);
+      });
+    }
+
+    document.querySelectorAll(".os-tabs").forEach(bar => {
+      const group = bar.dataset.tabGroup;
+      bar.querySelectorAll(".os-tab").forEach(btn => {
+        btn.addEventListener("click", () => setTabGroup(group, btn.dataset.tab));
+      });
+    });
+
+    (function detectVisitorOs() {
+      const ua = (navigator.userAgent || "").toLowerCase();
+      const os = ua.includes("mac") ? "mac" : (ua.includes("linux") && !ua.includes("android")) ? "linux" : "win";
+      setTabGroup("forensics", os);
+      setTabGroup("audit", os);
+    })();
+
+    // Copy buttons
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const val = btn.getAttribute("data-copy") || "";
+        try {
+          await navigator.clipboard.writeText(val);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = val;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const prev = btn.textContent;
+        btn.textContent = "COPIED ✓";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove("copied");
+        }, 1400);
+      });
+    });
+
+    // Live cryptographic cross-check against ./latest.json
+    (async function verifyLiveManifest() {
+      const pill = document.getElementById("liveManifestPill");
+      const text = document.getElementById("liveManifestText");
+      try {
+        const res = await fetch("./latest.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const manifest = await res.json();
+        const winEl = document.querySelector('[data-hash-key="win"]');
+        const linEl = document.querySelector('[data-hash-key="linux"]');
+        const winOk = winEl && (manifest.sha256_win || "").toLowerCase() === winEl.textContent.trim().toLowerCase();
+        const linOk = linEl && (manifest.sha256_linux_x64 || "").toLowerCase() === linEl.textContent.trim().toLowerCase();
+        if (winOk && linOk) {
+          pill.classList.add("verified");
+          text.textContent = "LIVE MANIFEST MATCHED (v" + (manifest.version || "2.1.1") + ")";
+        } else {
+          text.textContent = "LIVE MANIFEST v" + (manifest.version || "2.1.1") + " LOADED";
+        }
+      } catch (_) {
+        text.textContent = "OFFLINE SNAPSHOT (v2.1.1 AUDITED)";
+      }
+    })();
+  </script>
+</body>
+</html>

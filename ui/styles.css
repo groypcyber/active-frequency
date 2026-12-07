@@ -1,0 +1,855 @@
+:root {
+  --radius: 6px;
+  --mono: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, monospace;
+
+  /* Bungie Marathon Smoked Obsidian Glass */
+  --glass-top: rgba(10, 11, 14, 0.56);
+  --glass-bot: rgba(6, 7, 10, 0.68);
+  --grid-line: rgba(241, 241, 236, 0.11);
+  --row-hover: rgba(241, 241, 236, 0.048);
+
+  --text: #F1F1EC;
+  --text-soft: rgba(241, 241, 236, 0.86);
+  --text-muted: rgba(210, 214, 220, 0.64);
+  --text-dim: rgba(180, 186, 196, 0.44);
+
+  /* Default (unconfirmed — Tactical Telemetry Cyan) */
+  --accent: #38BDF8;
+  --accent-rgb: 56, 189, 248;
+  --accent-text: #8AD8FC;
+  --card-rim: rgba(56, 189, 248, 0.36);
+}
+
+/* Live now — Marathon Signal Vermilion */
+body[data-verdict="live"] {
+  --accent: #FF2E2E;
+  --accent-rgb: 255, 46, 46;
+  --accent-text: #FF8A8A;
+  --card-rim: rgba(255, 46, 46, 0.50);
+}
+
+/* Starting soon — UESC Hazard Amber-Orange */
+body[data-verdict="pre_live"] {
+  --accent: #FF8A00;
+  --accent-rgb: 255, 138, 0;
+  --accent-text: #FFBE5C;
+  --card-rim: rgba(255, 138, 0, 0.46);
+}
+
+/* Show tonight — Signature AF Acid-Gold (matched to dithered AF artwork) */
+body[data-verdict="yes"] {
+  --accent: #F2DB1A;
+  --accent-rgb: 242, 219, 26;
+  --accent-text: #F6E663;
+  --card-rim: rgba(242, 219, 26, 0.46);
+}
+
+/* Subscribers-only (AmericaFirst.plus) — Editorial Emerald */
+body[data-verdict="members_only"] {
+  --accent: #22C55E;
+  --accent-rgb: 34, 197, 94;
+  --accent-text: #86EFAC;
+  --card-rim: rgba(34, 197, 94, 0.48);
+}
+
+/* No show tonight — Dormant Graphite */
+body[data-verdict="no"] {
+  --accent: #7A828E;
+  --accent-rgb: 122, 130, 142;
+  --accent-text: #A8B0BC;
+  --card-rim: rgba(241, 241, 236, 0.14);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default !important;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: clip !important;
+  background: transparent;
+  font-family: var(--mono);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Exposed Swiss-Brutalist Precision Grid Shell (6px architectural corners, non-scrollable) */
+.widget {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, var(--glass-top) 0%, var(--glass-bot) 100%);
+  border: 1px solid var(--card-rim);
+  box-shadow: inset 0 1px 0 rgba(241, 241, 236, 0.08);
+  overflow: clip !important;
+  transform-origin: center center;
+  backdrop-filter: blur(40px) saturate(165%);
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.widget.swooping {
+  transition: none !important;
+}
+
+.widget.idle-faded {
+  opacity: 0.84;
+}
+
+/* Crisp smoked-obsidian Linux fallback (sharp on GNOME/KDE/Xfce with or without blur) */
+body.platform-linux {
+  --glass-top: rgba(11, 13, 18, 0.92);
+  --glass-bot: rgba(8, 10, 14, 0.95);
+  --grid-line: rgba(241, 241, 236, 0.14);
+}
+body.platform-linux .widget {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(241, 241, 236, 0.10);
+}
+body.platform-linux .drawer {
+  background: rgba(8, 10, 14, 0.96);
+}
+
+/* Flush 0px connected seam when unified stream player is docked below or above main */
+body[data-docked-stream="below"] .widget {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+body[data-docked-stream="above"] .widget {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+/* Registration Crosshair '+' centered exactly on header bottom rule × row column divider */
+.grid-crosshair {
+  position: absolute;
+  left: 95px;
+  top: 65px;
+  width: 11px;
+  height: 11px;
+  line-height: 11px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(241, 241, 236, 0.34);
+  pointer-events: none;
+  z-index: 6;
+}
+body[data-update-banner="true"] .grid-crosshair {
+  top: 103px;
+}
+
+/* =========================================================
+   1. MARATHON MICROGRAPHIC HEADER + BAYER 4×4 DITHER CANVAS
+   ========================================================= */
+.header {
+  position: relative;
+  z-index: 2;
+  height: 71px; /* 70px interior + 1px bottom structural rule */
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid var(--grid-line);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: clip;
+}
+
+/* 2px solid left edge state signal bar */
+.header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.72);
+  z-index: 3;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dither-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+  z-index: 0;
+}
+
+/* Directional legibility veil: protects text while letting dither pixels shine around emblem & right */
+.header-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 9, 12, 0.16) 0%,
+    rgba(8, 9, 12, 0.74) 18%,
+    rgba(8, 9, 12, 0.72) 66%,
+    rgba(8, 9, 12, 0.22) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* 36×36 Marathon Emblem — ZERO border-box shrink (inset box-shadow rim, 0.00px drift!) */
+.brand-badge {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border: none;
+  background: rgba(8, 9, 12, 0.86);
+  color: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.78),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(var(--accent-rgb), 0.26);
+  transition: color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.brand-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brand-svg .af-pixel {
+  filter: drop-shadow(0 0 3px rgba(var(--accent-rgb), 0.9));
+}
+
+body[data-verdict="live"] .brand-svg .af-pixel {
+  animation: pixel-blink 1.1s steps(2, end) infinite;
+}
+body[data-verdict="pre_live"] .brand-svg .af-pixel {
+  animation: pixel-blink 1.5s steps(2, end) infinite;
+}
+@keyframes pixel-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.32; }
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 2px;
+}
+
+/* Line 1: Crisp technical monospace display headline */
+.status-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+  color: var(--text);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Slight size step for 34-char unconfirmed phrase so monospace never clips at 364px */
+body[data-verdict="unconfirmed"] .status-title {
+  font-size: 10.6px;
+  letter-spacing: -0.025em;
+}
+
+/* Line 2: Crisp monospace showtime / live readout */
+.show-time {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+  color: var(--accent-text);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.3s ease;
+}
+body[data-verdict="no"] .show-time {
+  color: var(--text-muted);
+}
+
+/* Squared 26×26 architectural header buttons */
+.header-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.ghost-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  border: 1px solid rgba(241, 241, 236, 0.13);
+  background: rgba(8, 10, 14, 0.72);
+  color: rgba(241, 241, 236, 0.78);
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+.ghost-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  display: block;
+}
+.ghost-btn:hover {
+  background: rgba(241, 241, 236, 0.12);
+  border-color: rgba(241, 241, 236, 0.28);
+  color: #FFFFFF;
+}
+.ghost-btn:active {
+  background: rgba(241, 241, 236, 0.20);
+  transform: scale(0.95);
+}
+.ghost-btn.active {
+  background: rgba(var(--accent-rgb), 0.22);
+  border-color: rgba(var(--accent-rgb), 0.62);
+  color: #FFFFFF;
+}
+
+.gear-svg {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gear-btn.active .gear-svg {
+  transform: rotate(60deg);
+}
+
+/* Glowing compact header Update indicator (shown only when top update bar is dismissed) */
+.header-update-btn {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.60);
+  color: var(--accent-text);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.24);
+}
+.header-update-btn:hover {
+  background: rgba(var(--accent-rgb), 0.30);
+  border-color: rgba(var(--accent-rgb), 0.85);
+  color: #FFFFFF;
+}
+
+/* =========================================================
+   1B. CIRCA-STYLE TOP OTA UPDATE BAR (38px EXACT WHEN VISIBLE)
+   ========================================================= */
+.update-banner {
+  position: relative;
+  z-index: 3;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--grid-line);
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(var(--accent-rgb), 0.055) 62%, rgba(8, 10, 14, 0.42) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.update-banner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+.update-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.update-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.92);
+  flex-shrink: 0;
+}
+.update-banner-text {
+  font-family: var(--mono);
+  font-size: 10.4px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.update-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.update-install-btn {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(var(--accent-rgb), 0.78);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.95) 0%, rgba(var(--accent-rgb), 0.78) 100%);
+  color: #08090C;
+  font-family: var(--mono);
+  font-size: 9.8px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: filter 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+}
+body[data-verdict="live"] .update-install-btn {
+  color: #FFFFFF;
+}
+.update-install-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.update-install-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.update-install-btn:disabled {
+  opacity: 0.68;
+}
+.update-dismiss-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(241, 241, 236, 0.12);
+  background: rgba(241, 241, 236, 0.04);
+  color: rgba(241, 241, 236, 0.62);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.update-dismiss-btn:hover {
+  background: rgba(241, 241, 236, 0.12);
+  border-color: rgba(241, 241, 236, 0.28);
+  color: #FFFFFF;
+}
+
+/* =========================================================
+   2. EXPOSED SWISS-GRID ROWS (STATUS 01 & STREAM 02)
+   ========================================================= */
+.glass-bar {
+  position: relative;
+  z-index: 2;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0 10px 0 14px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  transition: background 0.14s ease;
+}
+
+#trayIntel {
+  height: 45px; /* 44px interior + 1px bottom structural rule */
+  border-bottom: 1px solid var(--grid-line);
+}
+
+.glass-bar:hover {
+  background: var(--row-hover);
+}
+
+.glass-bar.open {
+  background: rgba(var(--accent-rgb), 0.055);
+}
+
+/* 2px left accent bar when row is expanded */
+.glass-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  transition: background 0.18s ease;
+}
+.glass-bar.open::before,
+.glass-bar.pip-active::before {
+  background: var(--accent);
+}
+.glass-bar.pip-active {
+  background: rgba(var(--accent-rgb), 0.06);
+}
+.glass-bar.pip-active .stream-preview {
+  color: var(--accent-text);
+}
+.glass-bar.pip-active .row-index {
+  color: var(--accent-text);
+}
+
+/* Left micro-index + 3×3 LED matrix + Status/Stream label = exact 80px (14 + 80 + 6 = 100px hairline!) */
+.bar-label {
+  width: 80px;
+  min-width: 80px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.row-index {
+  width: 18px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(241, 241, 236, 0.36);
+  text-align: left;
+  flex-shrink: 0;
+}
+.glass-bar.open .row-index {
+  color: var(--accent-text);
+}
+
+/* 11×11px 3×3 Discrete Square Pixel-Matrix LED Indicator */
+.led-matrix {
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  display: grid;
+  grid-template-columns: repeat(3, 3px);
+  grid-template-rows: repeat(3, 3px);
+  gap: 1px;
+  flex-shrink: 0;
+}
+.led-matrix i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  background: rgba(241, 241, 236, 0.07);
+}
+.led-matrix i[data-lvl="1"] {
+  background: rgba(var(--accent-rgb), 0.48);
+}
+.led-matrix i[data-lvl="2"] {
+  background: rgba(var(--accent-rgb), 1);
+  box-shadow: 0 0 4px rgba(var(--accent-rgb), 0.72);
+}
+.led-matrix.muted i[data-lvl="1"],
+.led-matrix.muted i[data-lvl="2"] {
+  background: rgba(154, 162, 176, 0.72);
+  box-shadow: none;
+}
+
+.row-name {
+  font-size: 10.8px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: rgba(241, 241, 236, 0.90);
+  transition: color 0.2s ease;
+}
+.bar-label.lit .row-name {
+  color: var(--accent-text);
+}
+
+/* Full-height 1px vertical structural column divider at x=100px */
+.bar-divider {
+  width: 1px;
+  height: 100%;
+  background: var(--grid-line);
+  margin: 0 11px 0 6px;
+  flex-shrink: 0;
+}
+
+.bar-middle {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.stream-preview,
+.verdict-reason {
+  font-size: 10.8px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Sharp 24×24 angular chevron button */
+.bar-chevron {
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: rgba(241, 241, 236, 0.62);
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.bar-chevron svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glass-bar:hover .bar-chevron {
+  color: #FFFFFF;
+}
+.bar-chevron:hover {
+  background: rgba(241, 241, 236, 0.08);
+  border-color: rgba(241, 241, 236, 0.14);
+}
+.bar-chevron[aria-expanded="true"] {
+  color: var(--accent-text);
+}
+.bar-chevron[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* =========================================================
+   3. EXPOSED GRID DRAWERS (RECENT UPDATES / RUMBLE PLAYER)
+   Zero negative margins, overflow: clip, keep-alive immunity
+   ========================================================= */
+.drawer {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  background: rgba(6, 7, 10, 0.56);
+  overflow: clip;
+  contain: layout paint;
+  will-change: opacity, transform;
+  animation: drawer-unfold 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel-intel {
+  border-bottom: 1px solid var(--grid-line);
+}
+
+@keyframes drawer-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --- Recent Updates Drawer --- */
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px 6px 14px;
+  border-bottom: 1px solid var(--grid-line);
+  flex-shrink: 0;
+}
+
+.drawer-kicker {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.checked-time {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.posts-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 7px 10px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.posts-list::-webkit-scrollbar { width: 4px; }
+.posts-list::-webkit-scrollbar-thumb {
+  background: rgba(241, 241, 236, 0.18);
+  border-radius: 2px;
+}
+
+.post-card {
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: rgba(241, 241, 236, 0.038);
+  border: 1px solid rgba(241, 241, 236, 0.09);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.post-card.clickable:hover {
+  background: rgba(241, 241, 236, 0.075);
+  border-color: rgba(var(--accent-rgb), 0.36);
+}
+.post-card.live-alert-highlight {
+  position: relative;
+  background: rgba(255, 46, 46, 0.11);
+  border-color: rgba(255, 46, 46, 0.58);
+  box-shadow: inset 2px 0 0 #FF2E2E, 0 0 14px rgba(255, 46, 46, 0.18);
+}
+.post-card.live-alert-highlight.clickable:hover {
+  background: rgba(255, 46, 46, 0.16);
+  border-color: rgba(255, 46, 46, 0.78);
+}
+
+.post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 9.8px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.post-source-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.src-chip {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1.5px 5.5px;
+  border-radius: 2px;
+  background: rgba(241, 241, 236, 0.08);
+  border: 1px solid rgba(241, 241, 236, 0.10);
+  color: #E6E6E0;
+  white-space: nowrap;
+}
+.src-chip.x {
+  background: rgba(241, 241, 236, 0.12);
+  color: #FFFFFF;
+}
+.src-chip.telegram {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #9EE2FF;
+}
+.src-chip.rumble {
+  background: rgba(133, 219, 86, 0.16);
+  border-color: rgba(133, 219, 86, 0.28);
+  color: #C7F5A6;
+}
+
+.post-tag {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1.5px 5.5px;
+  border-radius: 2px;
+  background: rgba(241, 241, 236, 0.07);
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.post-tag.live_now { background: rgba(255, 46, 46, 0.22); color: #FF9A9A; }
+.post-tag.live_alert {
+  background: #FF2E2E;
+  color: #FFFFFF;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 8px rgba(255, 46, 46, 0.55);
+}
+.post-tag.scheduled { background: rgba(242, 219, 26, 0.20); color: #F7EB7A; }
+.post-tag.members_only { background: rgba(34, 197, 94, 0.22); color: #86EFAC; }
+.post-tag.no_show { background: rgba(122, 130, 142, 0.22); color: #C4CBD6; }
+
+.post-body {
+  font-size: 10.8px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.44;
+  color: var(--text-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}

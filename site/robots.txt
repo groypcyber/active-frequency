@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://active-frequency.pages.dev/sitemap.xml

@@ -1,0 +1,285 @@
+:root {
+  --radius: 6px;
+  --mono: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, monospace;
+
+  --glass-top: rgba(10, 11, 14, 0.56);
+  --glass-bot: rgba(6, 7, 10, 0.68);
+  --grid-line: rgba(241, 241, 236, 0.11);
+  --text: #F1F1EC;
+  --text-action: rgba(241, 241, 236, 0.88);
+  --text-muted: rgba(210, 214, 220, 0.62);
+  --text-dim: rgba(180, 186, 196, 0.44);
+
+  /* Default (unconfirmed — tactical cyan) */
+  --accent: #38BDF8;
+  --accent-rgb: 56, 189, 248;
+  --accent-text: #8AD8FC;
+  --rim: rgba(56, 189, 248, 0.36);
+  --thumb-on: #08090C;
+}
+
+body[data-verdict="live"] {
+  --accent: #FF2E2E;
+  --accent-rgb: 255, 46, 46;
+  --accent-text: #FF8A8A;
+  --rim: rgba(255, 46, 46, 0.48);
+  --thumb-on: #F1F1EC;
+}
+
+body[data-verdict="pre_live"] {
+  --accent: #FF8A00;
+  --accent-rgb: 255, 138, 0;
+  --accent-text: #FFBE5C;
+  --rim: rgba(255, 138, 0, 0.46);
+  --thumb-on: #08090C;
+}
+
+body[data-verdict="yes"] {
+  --accent: #F2DB1A;
+  --accent-rgb: 242, 219, 26;
+  --accent-text: #F6E663;
+  --rim: rgba(242, 219, 26, 0.46);
+  --thumb-on: #08090C;
+}
+
+body[data-verdict="members_only"] {
+  --accent: #22C55E;
+  --accent-rgb: 34, 197, 94;
+  --accent-text: #86EFAC;
+  --rim: rgba(34, 197, 94, 0.48);
+  --thumb-on: #08090C;
+}
+
+body[data-verdict="no"] {
+  --accent: #7A828E;
+  --accent-rgb: 122, 130, 142;
+  --accent-text: #A8B0BC;
+  --rim: rgba(241, 241, 236, 0.14);
+  --thumb-on: #08090C;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default !important;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: clip !important;
+  background: transparent;
+  font-family: var(--mono);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.settings-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, var(--glass-top) 0%, var(--glass-bot) 100%);
+  border: 1px solid var(--rim);
+  box-shadow: inset 0 1px 0 rgba(241, 241, 236, 0.08);
+  overflow: clip !important;
+  backdrop-filter: blur(40px) saturate(165%);
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  transition: border-color 0.3s ease;
+}
+
+/* Exposed 1px Marathon top micro-header bar */
+.settings-header {
+  height: 29px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--grid-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: relative;
+}
+.settings-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+
+.settings-title {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-soft);
+}
+
+.settings-ver {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.toggles-section {
+  padding: 6px 8px 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.toggle-row,
+.interval-row {
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.6px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  transition: background 0.13s ease, color 0.13s ease;
+}
+
+.toggle-row:hover {
+  background: rgba(241, 241, 236, 0.065);
+  color: #FFFFFF;
+}
+
+.interval-row {
+  height: 30px;
+  margin-top: 2px;
+}
+
+/* Marathon architectural square toggle switch (34×18, 3px radius, 12×12 square thumb) */
+.marathon-toggle {
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 3px;
+  background: rgba(241, 241, 236, 0.07);
+  border: 1px solid rgba(241, 241, 236, 0.18);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.marathon-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: rgba(241, 241, 236, 0.72);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+}
+.marathon-toggle:checked {
+  background: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.9);
+}
+.marathon-toggle:checked::after {
+  background: var(--thumb-on);
+  transform: translateX(16px);
+}
+
+/* Sharp 3px Check Interval segmented selector */
+.seg-group {
+  display: inline-flex;
+  background: rgba(241, 241, 236, 0.05);
+  border: 1px solid rgba(241, 241, 236, 0.12);
+  border-radius: 3px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.seg-group button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2.5px 6.5px;
+  border-radius: 2px;
+  transition: background 0.13s ease, color 0.13s ease;
+}
+.seg-group button:hover {
+  color: #FFFFFF;
+}
+.seg-group button.active {
+  background: var(--accent);
+  color: var(--thumb-on);
+}
+
+/* Exposed 1px hairline divider */
+.divider {
+  height: 1px;
+  margin: 2px 0;
+  background: var(--grid-line);
+  flex-shrink: 0;
+}
+
+.actions-section {
+  padding: 5px 8px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  justify-content: center;
+}
+
+.action-row {
+  width: 100%;
+  height: 29px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-action);
+  font-family: var(--mono);
+  font-size: 10.6px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  transition: background 0.13s ease, color 0.13s ease;
+}
+.action-row:hover {
+  background: rgba(241, 241, 236, 0.09);
+  color: #FFFFFF;
+}
+.action-row:active {
+  background: rgba(241, 241, 236, 0.16);
+}
+
+.action-row.highlight {
+  color: #F6E663;
+  font-weight: 600;
+}
+
+.action-row.quit-row {
+  color: #FF6B6B;
+  font-weight: 600;
+}
+.action-row.quit-row:hover {
+  background: rgba(255, 46, 46, 0.16);
+  color: #FF8E8E;
+}

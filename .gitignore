@@ -1,0 +1,17 @@
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+src-tauri/WixTools/
+
+# Staged release artifacts (published separately)
+site/downloads/*
+!site/downloads/.gitkeep
+!site/downloads/README.md
+site/ota/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

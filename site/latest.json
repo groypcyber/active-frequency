@@ -1,0 +1,23 @@
+{
+    "version":  "2.1.1",
+    "releasedAt":  "2026-12-07",
+    "summary":  "Active Frequency v2.1.1 - Clean stream-only Go-Live Auto-Open (keeps Recent Updates closed) and instant Rumble stream autoplay across Windows, macOS, and Linux.",
+    "parts_win":  "https://active-frequency.pages.dev/ota/v2.1.1/af-win.part0",
+    "sha256_win":  "61c848d9ffa0d933ef07e5685485ddc005173db206258f5792b5289ffbed2902",
+    "sizeBytesWin":  6480384,
+    "parts_linux_x64":  [
+                            "https://active-frequency.pages.dev/ota/v2.1.1/af-linux-x64.part0",
+                            "https://active-frequency.pages.dev/ota/v2.1.1/af-linux-x64.part1",
+                            "https://active-frequency.pages.dev/ota/v2.1.1/af-linux-x64.part2",
+                            "https://active-frequency.pages.dev/ota/v2.1.1/af-linux-x64.part3",
+                            "https://active-frequency.pages.dev/ota/v2.1.1/af-linux-x64.part4"
+                        ],
+    "sha256_linux_x64":  "5fc1e4d19c3a756db95bdd349347f3939805f0bdea770376d6751ba479ad7a55",
+    "sizeBytesLinuxX64":  82475512,
+    "download_url":  "https://active-frequency.pages.dev/downloads/ActiveFrequency-Windows-x64.exe",
+    "macos_dmg_url":  "https://active-frequency.pages.dev/downloads/ActiveFrequency-macOS-Universal.dmg",
+    "linux_appimage_url":  "https://active-frequency.pages.dev/downloads/ActiveFrequency-Linux-x64.AppImage",
+    "linux_deb_url":  "https://active-frequency.pages.dev/downloads/ActiveFrequency-Linux-x64.deb",
+    "linux_rpm_url":  "https://active-frequency.pages.dev/downloads/ActiveFrequency-Linux-x64.rpm",
+    "notes_url":  "https://active-frequency.pages.dev/releases"
+}

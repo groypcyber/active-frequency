@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Frequency Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body data-verdict="unconfirmed">
+  <div id="settingsShell" class="settings-shell">
+    <div class="settings-header">
+      <span class="settings-title">SETTINGS</span>
+      <span class="settings-ver" id="settingsVer">AF // v2.0</span>
+    </div>
+
+    <div class="toggles-section">
+      <label class="toggle-row" title="Keep the main widget floating above other windows">
+        <span>Widget Above Windows</span>
+        <input type="checkbox" id="optPin" class="marathon-toggle">
+      </label>
+      <label class="toggle-row" title="Keep the pop-out PiP player above other windows (independent of widget)">
+        <span>PiP Above Windows</span>
+        <input type="checkbox" id="optPipPin" class="marathon-toggle">
+      </label>
+      <label class="toggle-row" title="Snap widget magnetically to screen edges and corners">
+        <span>Magnetic Docking</span>
+        <input type="checkbox" id="optDock" class="marathon-toggle">
+      </label>
+      <label class="toggle-row">
+        <span>Dim When Idle</span>
+        <input type="checkbox" id="optFade" class="marathon-toggle">
+      </label>
+      <label class="toggle-row">
+        <span>Desktop Alerts</span>
+        <input type="checkbox" id="optNotify" class="marathon-toggle">
+      </label>
+      <label class="toggle-row" title="When Nick posts LIVE on X or Telegram, focus the widget &amp; start playing the stream">
+        <span>Auto-Open When Live</span>
+        <input type="checkbox" id="optAutoLaunchLive" class="marathon-toggle">
+      </label>
+      <label class="toggle-row">
+        <span>Launch at Login</span>
+        <input type="checkbox" id="optAutostart" class="marathon-toggle">
+      </label>
+
+      <div class="interval-row">
+        <span>Check Interval</span>
+        <div class="seg-group" id="pollSeg" role="radiogroup" aria-label="Check Interval">
+          <button type="button" data-secs="45">45s</button>
+          <button type="button" data-secs="90" class="active">90s</button>
+          <button type="button" data-secs="180">3m</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider" role="separator"></div>
+
+    <div class="actions-section">
+      <button type="button" id="btnSnap" class="action-row">Snap to Top-Right</button>
+      <button type="button" id="btnRumble" class="action-row">Open Rumble Channel...</button>
+      <button type="button" id="btnUpdate" class="action-row">
+        <span id="updateLabel">Check for Updates (v2.0.0)</span>
+      </button>
+      <button type="button" id="btnQuit" class="action-row quit-row">Quit Active Frequency</button>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+
+
+</body></html>

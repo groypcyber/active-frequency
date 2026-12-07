@@ -1,0 +1,165 @@
+[
+    {
+        "version":  "2.1.1",
+        "date":  "2026-12-07",
+        "title":  "Instant Stream Autoplay \u0026 Clean Go-Live Auto-Open",
+        "latest":  true,
+        "highlights":  [
+                           "Go-Live Auto-Open now opens straight into the docked stream player without expanding the 01 Status feed drawer (live post highlights still load silently if you open 01 Status manually).",
+                           "Fixed Rumble streams sitting hung on pause when opened or auto-launched: the embedded player now clears Rumble\u0027s pre-playback play overlay automatically and starts playing with full audio right away, while respecting manual pauses.",
+                           "Seamless live upgrades: if the player is already docked or floating in PiP when the show goes live, it switches to the live broadcast and begins playback without interrupting your layout."
+                       ]
+    },
+    {
+        "version":  "2.1.0",
+        "date":  "2026-12-05",
+        "title":  "Full Native Linux x64 Support \u0026 Seamless macOS Docked Slide",
+        "latest":  false,
+        "highlights":  [
+                           "Full native Linux x64 support (Universal AppImage, Debian/Ubuntu .deb, and Fedora/openSUSE .rpm) with 1-line terminal install, zero-sudo libfuse2 fallback, WebKitGTK multi-ad blocking \u0026 mute, adaptive X11/Wayland support, and POSIX-atomic SHA-256 AppImage OTA updates.",
+                           "Native macOS AppKit seam-pinned hardware clipping and strict Z-order layering so docked stream slide-open and slide-close emerge cleanly from the widget seam with zero overlap.",
+                           "Updated the website with one-click Windows, macOS, and Linux direct downloads plus a unified Linux/macOS/Windows installation guide."
+                       ]
+    },
+    {
+        "version":  "2.0.9",
+        "date":  "2026-12-05",
+        "title":  "Pop-Out Picture-in-Picture \u0026 Full-Edge Magnetism",
+        "latest":  false,
+        "highlights":  [
+                           "Zero-interruption Pop-Out Picture-in-Picture: detach straight from the stream toolbar (via the [PiP | Small | Micro] capsule or drag-to-detach anywhere on the toolbar), move freely with weighted 120Hz physics \u0026 glide, resize proportionally (16:9), pin above all windows independently of the main widget, and dock magnetically beneath the widget or smoothly merge back with zero reload.",
+                           "Full-edge magnetic docking: the core widget and PiP now magnetize smoothly to all 4 display edges as well as all 4 corners, with edge-aware drawer growth."
+                       ]
+    },
+    {
+        "version":  "2.0.8",
+        "date":  "2026-12-04",
+        "title":  "Subscribers-Only State \u0026 Automatic Top Update Bar",
+        "latest":  false,
+        "highlights":  [
+                           "New emerald green Subscribers-Only state when tonight\u0027s show is exclusive to AmericaFirst.plus (not on Rumble), keeping Rumble replay honest and suppressing false Rumble Go-Live Auto-Launch triggers.",
+                           "Automatic background update detection with a compact one-click top update bar (live download \u0026 SHA-256 verification progress, plus a subtle top-bar â†‘ button if dismissed)."
+                       ]
+    },
+    {
+        "version":  "2.0.7",
+        "date":  "2026-12-04",
+        "title":  "In-Stream Rumble Volume Bar Sync",
+        "latest":  false,
+        "highlights":  [
+                           "Fixed Rumble\u0027s in-stream vertical volume slider and speaker icon appearing stuck at 0% on first stream load while audio plays at full volume.",
+                           "Continuously mirrors live video mute and volume state across initial playback, ad-mute clears, and widget mute toggles while preserving any manual volume level you drag."
+                       ]
+    },
+    {
+        "version":  "2.0.6",
+        "date":  "2026-12-03",
+        "title":  "Persistent Live Alarm Highlights Across Restarts",
+        "latest":  false,
+        "highlights":  [
+                           "Both official X and Telegram live announcements now stay hoisted at the top of Recent Updates with bright \"JUST POSTED LIVE\" alarm highlighting across app restarts, OTA updates, and mid-show launches."
+                       ]
+    },
+    {
+        "version":  "2.0.5",
+        "date":  "2026-12-03",
+        "title":  "Real-Time Go-Live Speedup \u0026 Equal X/Telegram Priority",
+        "latest":  false,
+        "highlights":  [
+                           "Equal priority and \"JUST POSTED LIVE\" highlighting for both official X and Telegram go-live posts (whichever channel posts first triggers immediately).",
+                           "Real-time no-cache live feed fetching (eliminating 2â€“5 min timeline cache lag).",
+                           "Automatic \u003c= 30s pre-roll fast polling while waiting for tonight\u0027s go-live announcement + instant interval updates from Settings."
+                       ]
+    },
+    {
+        "version":  "2.0.4",
+        "date":  "2026-12-03",
+        "title":  "Go-Live Auto-Launch: Focus, Show Post \u0026 Open Stream Automatically",
+        "latest":  false,
+        "highlights":  [
+                           "Added Go-Live Auto-Launch (ON by default): monitors official X and Telegram for Nick\u0027s LIVE announcement right before he starts speaking, then sends a desktop alert, restores and focuses the widget, highlights the live post at the top of Recent Updates, and automatically opens the stream.",
+                           "Added a one-click \"Auto-Open When Live\" toggle right inside Settings so you can disable or re-enable auto-launch anytime.",
+                           "Deduplicated auto-launch strictly once per broadcast night across X and Telegram cross-posts, with a 25-minute cold-start freshness gate so older posts never trigger on startup."
+                       ]
+    },
+    {
+        "version":  "2.0.3",
+        "date":  "2026-12-03",
+        "title":  "Microplayer Stealth Mode, Multi-Ad Blocker \u0026 Full-Stream Replays",
+        "latest":  false,
+        "highlights":  [
+                           "Added a segmented \"Micro | Small/Medium/Large\" side-toggle on the player controls bar that collapses the video completely out of sight while keeping audio playing and every control accessible.",
+                           "Reordered player controls with Mute next to the color-matched \"Adblock ON\" indicator and synced the interactive Microplayer preview on active-frequency.pages.dev.",
+                           "Upgraded the built-in Rumble ad blocker to block Rumble Advertising Center pre-roll pods (both back-to-back initial ads) at both the network and cross-platform request layers, with live-ad detection and a 2.2s unmute watchdog so audio never gets stuck muted.",
+                           "Improved replay detection using archived livestream metadata so replays always pick full shows instead of uploaded extended stream clips."
+                       ]
+    },
+    {
+        "version":  "2.0.2",
+        "date":  "2026-12-03",
+        "title":  "Color-Matched Adblock Status \u0026 Controls Polish",
+        "latest":  false,
+        "highlights":  [
+                           "Added a color-matched \"Adblock ON\" status badge next to the Mute button in the stream controls bar, automatically adapting to all five live states (Checking, Show tonight, Starting soon, Live now, and No show).",
+                           "Refined stream control bar horizontal spacing for zero-overflow alignment across Small, Medium, and Large 16:9 edge-to-edge player sizes.",
+                           "Synced the live website interactive preview with the Adblock ON indicator, darkened twilight desktop backdrop, and animated OTA Manifest Integrity Console."
+                       ]
+    },
+    {
+        "version":  "2.0.1",
+        "date":  "2026-12-02",
+        "title":  "Edge-to-Edge Video \u0026 One-Click OS Downloads",
+        "latest":  false,
+        "highlights":  [
+                           "Edge-to-edge video framing across Small, Medium, and Large player sizes with zero black bars.",
+                           "Dedicated Windows (.exe) and macOS (.dmg) download buttons right on the site for instant setup."
+                       ]
+    },
+    {
+        "version":  "2.0.0",
+        "date":  "2026-12-02",
+        "title":  "Complete Redesign, Live Motion \u0026 Automatic Rumble Ad-Skip",
+        "latest":  false,
+        "highlights":  [
+                           "Ground-up visual redesign with crisp dark frosted glass, clean dividers, centered AF. mark, and matching styling across the widget and Settings popup.",
+                           "Added smooth ambient motion in the header and row indicators that shift color automatically when tonight\u0027s show status changes.",
+                           "Upgraded Rumble ad handling to automatically mute and skip pre-roll and overlay ads, then restore audio cleanly when the show resumes (always respecting manual Mute).",
+                           "Right-clicking anywhere on the widget â€” including inside the live video â€” now opens your Settings popup instead of a browser menu.",
+                           "Sharp new AF. app icon at every Windows \u0026 Mac size, clear Small / Medium / Large size labels, and a refreshed interactive website with on-site Release Notes."
+                       ]
+    },
+    {
+        "version":  "1.1.1",
+        "date":  "2026-12-02",
+        "title":  "Global Mute, Quick Size Switch \u0026 Smoother Toggling",
+        "latest":  false,
+        "highlights":  [
+                           "Added a one-click Global Mute button right beside the player size switch on both Windows and macOS.",
+                           "Cleaned up the live player bar (Live status, Mute, Size, Reload, Open on Rumble) and removed duplicate viewer counts.",
+                           "Made opening and closing the video player rock-solid even when clicking rapidly."
+                       ]
+    },
+    {
+        "version":  "1.1.0",
+        "date":  "2026-12-02",
+        "title":  "Cleaner Frosted Glass \u0026 3 Player Sizes",
+        "latest":  false,
+        "highlights":  [
+                           "Refined the compact widget layout with subtle top-right minimize and settings controls and cleaner Status and Stream rows.",
+                           "Deeper translucent desktop blur across both the widget and floating Settings popup.",
+                           "Expanded in-widget video sizing to three comfortable desktop sizes (Small, Medium, and Large)."
+                       ]
+    },
+    {
+        "version":  "1.0.0",
+        "date":  "2026-12-02",
+        "title":  "Initial Windows \u0026 macOS Release",
+        "latest":  false,
+        "highlights":  [
+                           "Launched Active Frequency (AF.) as a lightweight ~5 MB native desktop widget for Windows and macOS (Apple Silicon \u0026 Intel) â€” no bloat, no logins, no telemetry.",
+                           "Tracks X, Telegram, and Rumble (including pre-live waiting rooms, live status, and replays) directly from your desktop and gathers everything into a quick Recent Updates view.",
+                           "Built-in Rumble video player that pauses right where you left off when collapsed and resumes cleanly when reopened.",
+                           "Smooth corner docking, one-click minimize to tray/menu bar, idle fade when you\u0027re focused on work, Launch at Login, desktop alerts, and automatic one-click updates."
+                       ]
+    }
+]

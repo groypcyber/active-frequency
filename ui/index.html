@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Frequency</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-verdict="unconfirmed" data-state="standby" data-mode="compact">
+  <div id="widget" class="widget">
+    <!-- Precision registration crosshair at header hairline × vertical column intersection -->
+    <span class="grid-crosshair" aria-hidden="true">+</span>
+
+    <!-- Marathon Micrographic Header (70px interior + 1px bottom rule) -->
+    <header class="header" id="dragHeader" data-drag-surface="">
+      <canvas id="ditherCanvas" class="dither-canvas" aria-hidden="true"></canvas>
+      <div class="header-veil" aria-hidden="true"></div>
+
+      <div class="brand" data-drag-surface="">
+        <div class="brand-badge" aria-hidden="true" data-drag-surface="">
+          <svg class="brand-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M10.4 10H17V26H14.4V20.4H9.6V26H7V13.4L10.4 10ZM14.4 12.6H11.5L9.6 14.5V17.8H14.4V12.6Z" fill="#F1F1EC"></path>
+            <path d="M19 10H29V12.6H21.6V17.6H27.4V20.2H21.6V26H19V10Z" fill="#F1F1EC"></path>
+            <rect class="af-pixel" x="26.4" y="23.4" width="2.6" height="2.6" fill="currentColor"></rect>
+          </svg>
+        </div>
+        <div class="brand-text" data-drag-surface="">
+          <div class="status-title" id="statusTitle" data-drag-surface="">Checking if there's a show tonight</div>
+          <div class="show-time" id="showTime" data-drag-surface="">Time TBD</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnHeaderUpdate" class="ghost-btn header-update-btn hidden" title="Update available" aria-label="Update available">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+            <path d="M8 12.2V3.8M4.6 7L8 3.6 11.4 7"></path>
+          </svg>
+        </button>
+        <button id="btnMin" class="ghost-btn" title="Minimize to Tray" aria-label="Minimize to Tray">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square">
+            <path d="M3.8 8.5h8.4"></path>
+          </svg>
+        </button>
+        <button id="btnSettings" class="ghost-btn gear-btn" title="Settings" aria-label="Settings">
+          <svg class="gear-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square">
+            <circle cx="8" cy="8" r="2.1"></circle>
+            <circle cx="8" cy="8" r="4.3" stroke-width="1.2"></circle>
+            <path d="M8 2v1.6M8 12.4V14M2.8 5l1.4.8M11.8 10.2l1.4.8M13.2 5l-1.4.8M4.2 10.2l-1.4.8"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Circa-Style Top OTA Update Bar (38px exact when visible, 0px when hidden) -->
+    <section id="updateBanner" class="update-banner hidden" role="status" aria-live="polite">
+      <div class="update-banner-left">
+        <span class="update-dot" aria-hidden="true"></span>
+        <span id="updateBannerText" class="update-banner-text">AF update available</span>
+      </div>
+      <div class="update-banner-actions">
+        <button id="btnUpdateInstall" class="update-install-btn" type="button">Update</button>
+        <button id="btnUpdateDismiss" class="update-dismiss-btn" type="button" title="Dismiss" aria-label="Dismiss update bar">×</button>
+      </div>
+    </section>
+
+    <!-- Row 01: Exposed Swiss-Grid Status Bar -->
+    <section class="glass-bar" id="trayIntel" role="region" aria-label="Recent updates">
+      <button id="intelPill" class="bar-label" title="Toggle Recent Updates">
+        <span class="row-index" aria-hidden="true">01</span>
+        <span class="led-matrix" id="matrixStatus" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </span>
+        <span class="row-name" id="intelPillText">Status</span>
+      </button>
+
+      <span class="bar-divider" aria-hidden="true"></span>
+
+      <div class="bar-middle" id="intelMid" title="Click to unfold recent updates">
+        <span class="verdict-reason" id="verdictReason">Checking @isNickDoingAShow, Telegram &amp; Rumble…</span>
+      </div>
+
+      <button id="btnIntelChevron" class="bar-chevron" title="Unfold Recent Updates" aria-expanded="false" aria-controls="panelIntel">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M4.5 6.2L8 9.8l3.5-3.6"></path>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Unfolded Drawer 01: Recent Updates (@isNickDoingAShow, @NickJFuentes, Telegram, Rumble) -->
+    <section id="panelIntel" class="drawer panel-intel hidden">
+      <div class="drawer-header">
+        <span class="drawer-kicker">Recent Updates</span>
+        <span class="checked-time" id="checkedTime">checked just now</span>
+      </div>
+      <div id="postsList" class="posts-list"></div>
+    </section>
+
+    <!-- Row 02: Exposed Swiss-Grid Stream Bar (drives unified persistent player window) -->
+    <section class="glass-bar" id="trayStream" role="region" aria-label="Stream player control">
+      <button id="streamPill" class="bar-label" title="Toggle Rumble Stream Player">
+        <span class="row-index" aria-hidden="true">02</span>
+        <span class="led-matrix" id="matrixStream" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </span>
+        <span class="row-name" id="streamPillText">Stream</span>
+      </button>
+
+      <span class="bar-divider" aria-hidden="true"></span>
+
+      <div class="bar-middle" id="streamMid" title="Click to open stream player">
+        <span class="stream-preview" id="streamPreview">Checking stream…</span>
+      </div>
+
+      <button id="btnStreamChevron" class="bar-chevron" title="Open Stream Player" aria-expanded="false">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M4.5 6.2L8 9.8l3.5-3.6"></path>
+        </svg>
+      </button>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+
+
+</body></html>
